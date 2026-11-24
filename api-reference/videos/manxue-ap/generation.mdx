@@ -1,0 +1,74 @@
+---
+title: manxue AP 视频生成
+description: AP 系列使用独立视频接口，支持 first_frame / last_frame 与 reference_* 素材数组。
+api: POST /v1/video/generations
+---
+
+# manxue AP
+
+AP 使用 `POST /v1/video/generations` 创建任务。参考素材放入 `reference_images`、`reference_videos`、`reference_audios`，首尾帧分别使用 `first_frame`、`last_frame`。
+
+## 完整请求示例
+
+```bash
+curl -X POST https://td.geeknow.top/v1/video/generations \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "manxue-2.5-ap-1",
+    "prompt": "保持参考人物外观，参考视频动作和音频节奏生成短片。",
+    "count": 1,
+    "duration": 30,
+    "aspect_ratio": "16:9",
+    "resolution": "720p",
+    "reference_images": ["https://example.com/character.png"],
+    "reference_videos": ["https://example.com/motion.mp4"],
+    "reference_audios": ["https://example.com/voice.mp3"]
+  }'
+```
+
+文生视频省略素材字段；纯首尾帧场景可用下面两个字段替代参考素材数组：
+
+```json
+{
+  "first_frame": "https://example.com/start.png",
+  "last_frame": "https://example.com/end.png"
+}
+```
+
+首帧加参考图时使用 `first_frame` 和 `reference_images`。所有帧字段都使用单个图片 URL 字符串。
+
+## 请求参数
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `model` | string | 必填，完整 AP 型号 |
+| `prompt` | string | 必填，非空 |
+| `count` | integer | 插件固定提交 `1` |
+| `duration` | integer | 按型号固定为 15 或 30 秒 |
+| `aspect_ratio` | string | 推荐按型号规格填写；ap-2 的界面说明仅支持 `16:9` / `9:16` |
+| `resolution` | string | 示例使用 `720p`；插件可归一为 `480p` / `720p` / `1080p`，不代表全部型号支持所有档位 |
+| `first_frame` | string | 可选，首帧图片 HTTP(S) URL |
+| `last_frame` | string | 可选，尾帧图片 HTTP(S) URL |
+| `reference_images` | string[] | 可选，参考图片 HTTP(S) URL 数组 |
+| `reference_videos` | string[] | 可选，参考视频 HTTP(S) URL 数组 |
+| `reference_audios` | string[] | 可选，参考音频 HTTP(S) URL 数组 |
+
+AP 当前不提交 `generate_audio`。图片、首尾帧不接受 Base64 或 `asset://`。本地音视频和音视频 data URI 先上传，最终生成请求只包含 URL。
+
+## 型号规格
+
+时长由代码固定；其余规格取自插件型号说明，当前构造函数未逐型号校验素材数量、画幅和清晰度。
+
+| 型号 | `duration` | 界面声明清晰度 | 界面声明图片 / 视频 / 音频上限 | 额外声明 |
+| --- | --- | --- | --- | --- |
+| `manxue-2.0-ap` | 15 | 未明确；插件默认 `720p` | 未明确 | 不从 2.5 型号推断上限 |
+| `manxue-2.5-ap-1` | 30 | `720p` | 30 / 10 / 10 | — |
+| `manxue-2.5-ap-2` | 30 | `720p` | 30 / 10 / 10 | 比例 `16:9` / `9:16` |
+| `manxue-2.5-ap-3` | 15 | `720p` | 30 / 10 / 10 | 三类素材合计最多 30 |
+
+AP 的通用比例转换函数接受 `adaptive` 或正整数 `宽:高`，界面也提供自定义比例；这些是插件可提交的格式，不等于每个 AP 型号都支持。尤其 ap-2 应按型号说明使用横屏或竖屏。
+
+## 查询与下载
+
+创建成功优先读取 `task_no`，使用 `GET /v1/video/generations/{task_no}` 查询。下载使用任务返回的视频 URL，AP 不套用 `/v1/videos/{task_id}/content`。详见 [任务查询与下载](/api-reference/videos/manxue/query)。

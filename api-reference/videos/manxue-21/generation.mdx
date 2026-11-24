@@ -1,0 +1,82 @@
+---
+title: manxue 21 视频生成
+description: 21 系列使用 image_urls / video_urls / audio_urls，时长使用 duration，画幅使用 ratio。
+api: POST /v1/videos
+---
+
+# manxue 21
+
+21 系列通过公共 `/v1/videos` 路径提交 JSON，媒体字段为 `image_urls`、`video_urls`、`audio_urls`。时长使用整数 `duration`，比例使用 `ratio`。
+
+## 完整请求示例
+
+```bash
+curl -X POST https://td.geeknow.top/v1/videos \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "manxue-2.5-21",
+    "prompt": "保持参考人物外观，参考视频动作和音频节奏生成短片。",
+    "duration": 15,
+    "ratio": "16:9",
+    "resolution": "720p",
+    "generate_audio": true,
+    "image_urls": ["https://example.com/character.png"],
+    "video_urls": ["https://example.com/motion.mp4"],
+    "audio_urls": ["https://example.com/voice.mp3"]
+  }'
+```
+
+## 请求参数
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `model` | string | 必填，完整 21 型号 |
+| `prompt` | string | 必填，非空 |
+| `duration` | integer | 整数秒，见型号表 |
+| `ratio` | string | `16:9`、`9:16`、`1:1`、`4:3` |
+| `resolution` | string | 固定为 `720p` |
+| `generate_audio` | boolean | 插件固定提交 `true` |
+| `image_urls` | string[] | 可选，最多 9 张公网图片 URL |
+| `video_urls` | string[] | 可选，最多 3 个公网视频 URL |
+| `audio_urls` | string[] | 可选，最多 3 个公网音频 URL；不能单独使用 |
+| `elements` | object[] | 可选，最多 20 项主体素材对象 |
+
+## 型号规格
+
+| 型号 | `duration` | `resolution` |
+| --- | --- | --- |
+| `manxue-2.0-21-fast` | 固定 15 | `720p` |
+| `manxue-2.0-21` | 固定 15 | `720p` |
+| `manxue-2.5-21` | 5–30 整数 | `720p` |
+
+## 素材规则
+
+- 图片、视频和音频的最终值均为公网 HTTP(S) URL。图片不接受 Base64 或 `asset://`。
+- 存在 `audio_urls` 时，必须同时提供 `image_urls`、`video_urls` 或非空 `elements`。
+- 首尾帧按 `[首帧URL, 尾帧URL]` 放入 `image_urls`，代码没有提交独立首尾帧字段或角色。
+- 本地音视频或音视频 data URI 由插件上传后替换为公网 URL，详见 [媒体参数对照](/api-reference/videos/manxue/media-inputs)。
+
+## 主体素材 elements
+
+`elements` 中每项至少提供 `frontal_image_url` 或非空 `reference_image_urls`。它是主体对象数组，与顶层的三类字符串数组不同。
+
+```json
+{
+  "elements": [
+    {
+      "frontal_image_url": "https://example.com/character-front.png",
+      "reference_image_urls": [
+        "https://example.com/character-side.png",
+        "https://example.com/character-back.png"
+      ]
+    }
+  ]
+}
+```
+
+上述片段合并到完整请求即可。代码仅校验主体对象最多 20 项、每项至少一张图；未明确主体图片与顶层图片是否共享服务端配额，不能据此绕过图片限制。
+
+## 查询结果
+
+创建后通过 `GET /v1/videos/{task_id}` 查询，详见 [任务查询与下载](/api-reference/videos/manxue/query)。

@@ -162,6 +162,43 @@
           "api-reference/videos/overview",
           "api-reference/videos/model-matrix",
           {
+            "group": "manxue 公共说明",
+            "expanded": true,
+            "pages": [
+              "api-reference/videos/manxue/overview",
+              "api-reference/videos/manxue/media-inputs",
+              "api-reference/videos/manxue/query"
+            ]
+          },
+          {
+            "group": "manxue AC",
+            "expanded": true,
+            "pages": [
+              "api-reference/videos/manxue-ac/generation"
+            ]
+          },
+          {
+            "group": "manxue TT",
+            "expanded": true,
+            "pages": [
+              "api-reference/videos/manxue-tt/generation"
+            ]
+          },
+          {
+            "group": "manxue 21",
+            "expanded": true,
+            "pages": [
+              "api-reference/videos/manxue-21/generation"
+            ]
+          },
+          {
+            "group": "manxue AP",
+            "expanded": true,
+            "pages": [
+              "api-reference/videos/manxue-ap/generation"
+            ]
+          },
+          {
             "group": "Muse 视频",
             "expanded": true,
             "pages": [
@@ -177,15 +214,6 @@
               "api-reference/videos/minimax-h3/overview",
               "api-reference/videos/minimax-h3/generation",
               "api-reference/videos/minimax-h3/query"
-            ]
-          },
-          {
-            "group": "manxue-2.5",
-            "expanded": true,
-            "pages": [
-              "api-reference/videos/manxue-2.5/overview",
-              "api-reference/videos/manxue-2.5/generation",
-              "api-reference/videos/manxue-2.5/query"
             ]
           },
           {
@@ -224,15 +252,6 @@
               "api-reference/videos/seedance-2/query",
               "api-reference/videos/seedance-2/asset-create-media",
               "api-reference/videos/seedance-2/asset-get"
-            ]
-          },
-          {
-            "group": "特惠渠道系列",
-            "expanded": true,
-            "pages": [
-              "api-reference/videos/special-offer/overview",
-              "api-reference/videos/special-offer/generation",
-              "api-reference/videos/special-offer/query"
             ]
           },
           {

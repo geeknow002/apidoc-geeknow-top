@@ -1,0 +1,72 @@
+---
+title: manxue TT 视频生成
+description: TT 系列使用 images / videos / audios，支持图片 Base64 与 generate_audio 输出音频开关。
+api: POST /v1/videos
+---
+
+# manxue TT
+
+TT 与 AC 使用相同的三类素材字段，但额外提交布尔值 `generate_audio`，图片可使用 URL 或 Base64。TT 的素材数量不沿用 AC、21 或 AP 上限。
+
+## 完整请求示例
+
+```bash
+curl -X POST https://td.geeknow.top/v1/videos \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "manxue-2.5-tt-1-720p",
+    "prompt": "以 @图片1 中的人物为主角，参考视频的动作与音频的节奏生成短片。",
+    "seconds": "15",
+    "aspect_ratio": "16:9",
+    "resolution": "720p",
+    "generate_audio": true,
+    "images": ["https://example.com/character.png"],
+    "videos": ["https://example.com/motion.mp4"],
+    "audios": ["https://example.com/voice.mp3"]
+  }'
+```
+
+文生视频省略素材数组。单张首帧和首尾帧按顺序写入 `images`，请求中没有独立首尾帧角色。
+
+## 请求参数
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `model` | string | 必填，完整 TT 型号 |
+| `prompt` | string | 必填，非空；插件会检查 `@图片N` 没有超出图片数量 |
+| `seconds` | string | 整数秒字符串，见型号表 |
+| `aspect_ratio` | string | 界面提供 `16:9`、`9:16`、`1:1`、`3:4`、`4:3`、`21:9`、`9:21`；具体型号接受范围以服务端为准 |
+| `resolution` | string | 优先使用型号固定清晰度，如 `720p` |
+| `size` | string | 使用像素尺寸时提交，例如 `1280x720`，与 `resolution` 二选一；有固定清晰度的型号仍按型号配置 |
+| `generate_audio` | boolean | 插件根据输出音频开关提交 `true` / `false` |
+| `images` | string[] | 图片 HTTP(S) URL、图片 data URI 或有效图片的裸 Base64 |
+| `videos` | string[] | 视频 HTTP(S) URL 数组 |
+| `audios` | string[] | 音频 HTTP(S) URL 数组 |
+
+## 型号规格
+
+| 型号 | `seconds` | `resolution` |
+| --- | --- | --- |
+| `manxue-2.0-tt-fast-480p` | `"15"` | `480p` |
+| `manxue-2.0-tt-fast-720p` | `"15"` | `720p` |
+| `manxue-2.5-tt-1-720p` | 4–30 整数秒字符串 | `720p` |
+| `manxue-2.0-tt-2-fast` | `"15"` | 未固定 |
+| `manxue-2.5-tt-2-720p` | 4–30 整数秒字符串 | `720p` |
+| `manxue-2.5-tt-2-480p` | 4–30 整数秒字符串 | `480p` |
+| `manxue-2.5-tt-3-720p` | 4–30 整数秒字符串 | `720p` |
+| `manxue-2.5-tt-3-1080p` | 4–30 整数秒字符串 | `1080p` |
+| `manxue-2.5-tt-4-720p` | 4–30 整数秒字符串 | `720p` |
+| `manxue-2.5-tt-5-720p` | 4–30 整数秒字符串 | `720p` |
+
+`manxue-2.0-tt-2-fast` 没有固定清晰度配置，插件沿用所选清晰度，默认 `720p`；界面可选项不等于所有档位均被服务端支持。历史别名 `manxue-2.0-tt-fast` 在插件中归一到 `manxue-2.0-tt-fast-480p`。
+
+## 素材限制
+
+插件没有统一限制 TT 最终提交的图片、视频、音频数量。界面的 30 个参考槽位只是输入界面范围，不能当作接口图片数量上限。
+
+本地图片先上传；图片 Base64 可以直接透传。音视频 data URI 或本地文件先上传为公网 URL，生成请求只收到 URL。详见 [媒体参数对照](/api-reference/videos/manxue/media-inputs)。
+
+## 查询结果
+
+创建后通过 `GET /v1/videos/{task_id}` 查询，详见 [任务查询与下载](/api-reference/videos/manxue/query)。

@@ -11,21 +11,31 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 
 | 模型家族 | 代表模型 | 文档页面 | 推荐入口 | 常用模式 | 参考素材传法 |
 | --- | --- | --- | --- | --- | --- |
+| manxue AC / TT / 21 / AP | `manxue-2.5-ac-8-720p`、`manxue-2.5-tt-1-720p`、`manxue-2.5-21`、`manxue-2.5-ap-1` | [概览](/api-reference/videos/manxue/overview) | AC / TT / 21：`/v1/videos`；AP：`/v1/video/generations` | 文生、图片参考、音视频参考；AP 有独立首尾帧 | 按分组使用三类字符串数组；数量与编码见分组文档 |
 | Muse | `muse-video` | [概览](/api-reference/videos/muse/overview) | `/v1/videos` | 文生视频、首帧生视频、多图参考 | 首帧使用 JSON `image`；多图参考使用 `images` + `mode: "i2v"`，图片均为公网 URL |
 | Sora | `sora-2` | [概览](/api-reference/videos/sora/overview) | `/v1/videos` | 文生视频、首帧生视频 | JSON `input_reference` |
 | Veo | `veo_3_1`、`veo_3_1-fast` | [概览](/api-reference/videos/veo/overview) | `/v1/videos` | 文生视频、首尾帧、参考生视频 | JSON `input_reference` |
 | Grok Imagine | `grok-imagine-video`、`grok-imagine-video-1.5-preview` | [概览](/api-reference/videos/grok/overview) | `/v1/videos` | 文生视频、图生视频、参考图视频 | JSON `image` / `images`；参考图最多 `7` 张，1.5 Preview 使用 `images` |
 | Omni | `omni-fast`、`omni-fast-v2v` | [概览](/api-reference/videos/omni/overview) | `/v1/videos` | 文生视频、图生视频、首尾帧、多参考图、参考视频编辑 | JSON `first_image_url` / `last_image_url` / `images` / `video` |
 | MiniMax H3 | `MiniMax-H3`（兼容 `minimax-h3` 历史名称） | [概览](/api-reference/videos/minimax-h3/overview) | `/v1/videos` | 文生视频、首帧、尾帧、首尾帧、参考图片、参考视频、参考音频 | JSON `content[]`；固定 `768P`，`duration` 为 1-15 秒 |
-| manxue-2.5 | `manxue-2.5` | [概览](/api-reference/videos/manxue-2.5/overview) | `/v1/videos` | 仅参考生视频 | JSON `model` / `prompt` / `seconds` / `ratio` / `images`；参考图必填，最多 `30` 张 |
 | mini-2.0 | `mini-2.0` | [概览](/api-reference/videos/mini-2.0/overview) | `/v1/videos` | 文生视频、参考图生视频 | JSON `model` / `prompt` / `duration` / `ratio` / `resolution` / `images`；参考图最多 `9` 张 |
 | Wan 3.0 | `wan3.0-video`、`wan3.0-video-prime` | [概览](/api-reference/videos/wan3/overview) | `/v1/videos` | 文生视频、首帧、首尾帧、多图参考、参考视频、参考音频 | JSON `image` / `images` / `input_reference` / `metadata`；高级场景可用原生 `input.media` |
 | 国产视频模型（AIGC） | `Vidu-*`、`Kling-*`、`GV-*`、`OS-*`、`Hunyuan-*`、`Mingmou-*`、`Hailuo-*`、`SV-*`、`JV-*` | [概览](/api-reference/videos/aigc/overview) | `/v1/videos` | 文生、图生、参考图、参考视频、首尾帧、动作控制、数字人、对口型、模板特效 | JSON `image` / `images` / `input_reference` / `metadata` |
-| 特惠渠道系列 | `manxue-2.0` | [概览](/api-reference/videos/special-offer/overview) | `/v1/videos` | 文生视频、首帧生视频、首尾帧、参考图、参考音频 | JSON `content[].image_url` / `content[].audio_url` |
 | Seedance 2.0 | `doubao-seedance-2-0-260128`、`doubao-seedance-2-0-fast-260128` | [概览](/api-reference/videos/seedance-2/overview) | `/v1/videos` | 文生视频、首帧、尾帧、参考图、参考视频、参考音频 | JSON URL 字段 |
 | Seedance 1.5 | `doubao-seedance-1-5-pro_480p`、`doubao-seedance-1-5-pro_720p`、`doubao-seedance-1-5-pro_1080p` | [概览](/api-reference/videos/seedance/overview) | `/v1/videos` | 文生视频、首帧生视频、首尾帧 | multipart URL 字段 |
 
 ## 分家族说明
+
+### manxue AC / TT / 21 / AP
+
+| 分组 | 创建入口 | 媒体字段 | 主要差异 |
+| --- | --- | --- | --- |
+| [AC](/api-reference/videos/manxue-ac/generation) | `POST /v1/videos` | `images` / `videos` / `audios` | `seconds` 字符串、`aspect_ratio`；素材数量按型号区分 |
+| [TT](/api-reference/videos/manxue-tt/generation) | `POST /v1/videos` | `images` / `videos` / `audios` | `seconds` 字符串、`aspect_ratio`、`generate_audio`；图片支持 Base64 |
+| [21](/api-reference/videos/manxue-21/generation) | `POST /v1/videos` | `image_urls` / `video_urls` / `audio_urls` | `duration` 整数、`ratio`；最多 9 图 / 3 视频 / 3 音频 |
+| [AP](/api-reference/videos/manxue-ap/generation) | `POST /v1/video/generations` | `reference_images` / `reference_videos` / `reference_audios` | `duration` 整数、`aspect_ratio`；独立 `first_frame` / `last_frame` |
+
+完整映射见 [manxue 媒体参数对照](/api-reference/videos/manxue/media-inputs)。AC、TT、21 将首尾帧按顺序放入图片数组，没有独立关键帧角色；AP 使用专用字段。素材数量与媒体编码不能跨组套用。
 
 ### Muse
 
@@ -113,20 +123,6 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 | 参考素材 | `content[].image_url` / `content[].video_url` / `content[].audio_url`，全部使用公网 HTTPS URL；媒体总数最多 12 个 |
 | 当前边界 | 不透传 `adaptive`、2K、Base64 或 data URI；关键帧角色不能与 `reference_*` 角色混用 |
 
-### manxue-2.5
-
-| 项目 | 说明 |
-| --- | --- |
-| 模型示例 | `manxue-2.5` |
-| 推荐入口 | `POST /v1/videos` |
-| 文档页面 | [manxue-2.5 视频概览](/api-reference/videos/manxue-2.5/overview) |
-| 请求格式 | `application/json` |
-| 常见字段 | `model`、`prompt`、`seconds`、`ratio`、`images` |
-| 时长规则 | `seconds` 仅支持 `30` 秒 |
-| 画幅比例 | `1:1`、`3:4`、`4:3`、`9:16`、`16:9`、`21:9` |
-| 生成模式 | 仅参考生视频；`images` 必填，最多 `30` 张 |
-| 不支持 | 纯文生视频、首帧/首尾帧、参考视频、参考音频 |
-
 ### mini-2.0
 
 | 项目 | 说明 |
@@ -156,16 +152,6 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 | 画幅比例 | `16:9`、`9:16`、`1:1`、`4:3`、`3:4`、`adaptive` |
 | 参考素材 | 参考图最多 `10` 张，参考视频最多 `5` 个，参考音频最多 `5` 个 |
 | 客户端域名 | `https://td.geeknow.top` |
-
-### 特惠渠道系列
-
-| 项目 | 说明 |
-| --- | --- |
-| 模型示例 | `manxue-2.0` |
-| 推荐入口 | `POST /v1/videos` |
-| 文档页面 | [特惠渠道系列概览](/api-reference/videos/special-offer/overview) |
-| `manxue-2.0` | JSON 请求；`seconds` 支持 `4` 到 `15` 秒；`resolution` 支持 `480P`、`720P`；参考图放在 `content[].image_url.url`，用 `role` 标记 `first_frame`、`last_frame` 或 `reference_image`；参考音频放在 `content[].audio_url.url`，用 `role: "reference_audio"` 标记 |
-| 字段约束 | 使用 `application/json` 提交，不接收 Base64 data URI 作为参考图输入 |
 
 ### Seedance 2.0
 
@@ -241,16 +227,15 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 
 | 模型家族 | 文生视频 | 首帧生视频 | 首尾帧 | 参考生视频 | 音频开关 |
 | --- | --- | --- | --- | --- | --- |
+| manxue AC / TT / 21 / AP | 可提交纯文本任务 | AC / TT / 21 通过图片数组；AP 使用独立字段 | AC / TT / 21 作为参考图提交；AP 使用独立字段 | 按型号支持图片、视频、音频，详见分组限制 | TT 可控制；21 固定 true；AC / AP 不提交开关 |
 | Muse | 支持 | 支持单张首帧 | 当前接入不提供 | 支持多图参考；第一张作为起始画面，其余作主体、场景和风格参考 | 当前请求不提供 |
 | Sora | 支持 | 支持 | 部分场景依赖上游 | 部分场景通过多图参考实现 | 支持 |
 | Veo | 支持 | 可通过参考图实现 | 支持 | 支持 | 依赖上游 |
 | Grok Imagine | 支持 | 支持 | 依赖上游 | 支持 | 依赖上游 |
 | Omni | 支持 | 支持 | 支持 | `omni-fast` 支持参考图；`omni-fast-v2v` 支持参考视频 | 模型相关 |
 | MiniMax H3 | 支持 | 支持 | 支持 | 支持参考图片、最多 3 段参考视频和最多 3 段参考音频；关键帧角色不能与 `reference_*` 角色混用 | 原生音频能力，插件强制启用 |
-| manxue-2.5 | 不支持 | 不支持 | 不支持 | 仅支持参考生视频，最多 30 张参考图 | 不支持 |
 | mini-2.0 | 支持 | 支持 | 不支持专用首尾帧字段 | 支持最多 9 张参考图 | 模型相关 |
 | Wan 3.0 | 支持 | 支持 | 支持 | 支持多图、参考视频和参考音频；高级场景可直接传 `input.media` | 可通过 `metadata.parameters.audio` 请求有声视频 |
-| 特惠渠道系列 | 支持 | 支持 | 支持 | `manxue-2.0` 支持参考图和参考音频 | 模型相关 |
 | Seedance 2.0 | 支持 | 支持 | 支持 | 支持参考图、参考视频和参考音频 | 模型相关 |
 | Seedance 1.5 | 支持 | 支持 | 支持 | 建议使用首帧或首尾帧 | 依赖上游 |
 | 阿里 wan2.6 | 支持 | `i2v` 支持 | 依赖上游 | 依赖上游 | 依赖上游 |
@@ -265,8 +250,6 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 | `model` | 归属 | 说明 |
 | --- | --- | --- |
 | `muse-video` | Muse | JSON 请求；时长为 10、15 或 30 秒，同时传 `duration` 整数与 `seconds` 字符串；`size` 传 `16:9`、`9:16` 或 `1:1`；首帧用 `image`，多图参考用 `images` + `mode: "i2v"`。 |
-| `manxue-2.0` | 特惠渠道系列 | JSON 请求；`seconds` 支持 `4` 到 `15` 秒；`resolution` 支持 `480P`、`720P`；参考图通过 `content[].image_url.url` 传入，参考音频通过 `content[].audio_url.url` 传入。 |
-| `manxue-2.5` | manxue-2.5 | JSON 请求；仅支持参考生视频；`seconds` 仅支持 `30` 秒；`ratio` 支持 `1:1`、`3:4`、`4:3`、`9:16`、`16:9`、`21:9`；参考图通过必填的 `images` 数组传入，最多 `30` 张。 |
 | `mini-2.0` | mini-2.0 | JSON 请求；`duration` 支持 `4` 到 `15` 秒；`ratio` 仅支持 `16:9` / `9:16`；`resolution` 固定为 `480p`；参考图通过可选的 `images` 数组传入，最多 `9` 张。 |
 | `wan3.0-video` | Wan 3.0 | 通义万相 Wan 3.0 标准版；JSON 请求；`seconds` 支持 `2` 到 `30` 秒；`size` 支持 `480P`、`720P`、`1080P`；支持首帧、首尾帧、多图参考、参考视频和参考音频。 |
 | `wan3.0-video-prime` | Wan 3.0 | 通义万相 Wan 3.0 优速版；参数格式与 `wan3.0-video` 一致，适合需要更快端到端处理的任务。 |
@@ -293,10 +276,10 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 
 ## 推荐阅读
 
-1. [Muse 视频概览](/api-reference/videos/muse/overview)
-2. [Grok 视频概览](/api-reference/videos/grok/overview)
-3. [MiniMax H3 视频概览](/api-reference/videos/minimax-h3/overview)
-4. [manxue-2.5 视频概览](/api-reference/videos/manxue-2.5/overview)
+1. [manxue 分组与媒体参数](/api-reference/videos/manxue/overview)
+2. [Muse 视频概览](/api-reference/videos/muse/overview)
+3. [Grok 视频概览](/api-reference/videos/grok/overview)
+4. [MiniMax H3 视频概览](/api-reference/videos/minimax-h3/overview)
 5. [mini-2.0 视频概览](/api-reference/videos/mini-2.0/overview)
 6. [Wan 3.0 视频概览](/api-reference/videos/wan3/overview)
 7. [Omni 视频模型概览](/api-reference/videos/omni/overview)

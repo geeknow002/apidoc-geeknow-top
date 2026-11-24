@@ -1,0 +1,88 @@
+---
+title: manxue 任务查询与下载
+description: 区分 AC / TT / 21 的公共查询路径与 AP 专用查询路径。
+---
+
+# 任务查询与下载
+
+各组均为异步任务。创建成功后保存任务标识，再按创建时的分组选择查询路径。以下为插件实际使用的查询与响应兼容逻辑；响应示例用于说明读取字段，不保证所有渠道返回完全相同的结构。
+
+## 路径对照
+
+| 操作 | AC / TT / 21 | AP |
+| --- | --- | --- |
+| 创建 | `POST /v1/videos` | `POST /v1/video/generations` |
+| 查询 | `GET /v1/videos/{task_id}` | `GET /v1/video/generations/{task_no}` |
+| 结果下载 | 优先使用返回 URL，必要时尝试 `GET /v1/videos/{task_id}/content` | 使用返回 URL；不使用公共 `/content` 路径 |
+
+## 读取任务标识
+
+AC、TT、21 按 `id` → `task_id` → `output.task_id` 的顺序读取任务标识。
+
+```json
+{
+  "id": "task_example",
+  "status": "queued"
+}
+```
+
+AP 按 `task_no` → 上述公共任务标识 → `data.task_no` → `data.task_id` → `data.id` 的顺序读取：
+
+```json
+{
+  "data": {
+    "task_no": "task_example",
+    "status": "queued"
+  }
+}
+```
+
+## 查询示例
+
+<CodeGroup>
+```bash AC / TT / 21
+curl https://td.geeknow.top/v1/videos/task_example \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+```bash AP
+curl https://td.geeknow.top/v1/video/generations/task_example \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+</CodeGroup>
+
+AP 的任务号作为路径片段使用时需要 URL 编码，保留服务端返回的完整标识。
+
+## 状态处理
+
+插件兼容顶层 `status`、`Status`、`original_status`、`originalStatus`，以及 `output.task_status`、`output.status`、`task.status`、`data.status`。状态转为小写后处理：
+
+| 类别 | 常见返回值 |
+| --- | --- |
+| 排队 | `queued`、`waiting`、`pending`、`submitted`、`created` |
+| 处理中 | `processing`、`running`、`generating`、`in_progress` |
+| 成功 | `success`、`succeeded`、`completed`、`finish`、`finished`、`done` |
+| 失败或终止 | `failed`、`fail`、`error`、`aborted`、`cancelled`、`canceled`、`expired`、`deleted` |
+
+HTTP 成功只表示查询完成，应继续读取任务状态。失败时读取响应中的错误详情，不要只根据是否存在任务 ID 判断成功。
+
+## 获取视频
+
+插件依次尝试 `content`、`output`、`video_url`、`result_url`、`url`、`result`、`detail`、`video`，并兼容 `data` 中嵌套的结果地址。例如：
+
+```json
+{
+  "status": "completed",
+  "video_url": "https://example.com/results/video.mp4"
+}
+```
+
+AC、TT、21 成功但没有可用 URL，或直链下载失败时，插件尝试带鉴权的公共下载接口：
+
+```bash
+curl -L https://td.geeknow.top/v1/videos/task_example/content \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -o result.mp4
+```
+
+AP 必须从任务响应获得可用视频 URL。完成但缺少 URL 时，插件报告错误；不为 AP 拼接其他分组的下载接口。下载外部公开结果地址时不附带 Geeknow API Key。

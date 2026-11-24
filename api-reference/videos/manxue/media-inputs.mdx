@@ -1,0 +1,86 @@
+---
+title: manxue 媒体参数对照
+description: 统一说明图片、视频、音频、首尾帧以及 URL 与 Base64 在各 manxue 分组中的映射。
+---
+
+# 图片、视频与音频传参
+
+各组的共同结构是“提示词 + 生成参数 + 三类媒体数组”。切换分组时，主要调整字段名、媒体编码和首尾帧表示方式。
+
+## 同一组素材的四种写法
+
+以下是合并到对应分组完整请求中的媒体片段。数组按各自的图片、视频、音频顺序排列。
+
+<Tabs>
+  <Tab title="AC / TT">
+```json
+{
+  "images": ["https://example.com/character.png", "https://example.com/scene.png"],
+  "videos": ["https://example.com/motion.mp4"],
+  "audios": ["https://example.com/voice.mp3"]
+}
+```
+  </Tab>
+  <Tab title="21">
+```json
+{
+  "image_urls": ["https://example.com/character.png", "https://example.com/scene.png"],
+  "video_urls": ["https://example.com/motion.mp4"],
+  "audio_urls": ["https://example.com/voice.mp3"]
+}
+```
+  </Tab>
+  <Tab title="AP">
+```json
+{
+  "reference_images": ["https://example.com/character.png", "https://example.com/scene.png"],
+  "reference_videos": ["https://example.com/motion.mp4"],
+  "reference_audios": ["https://example.com/voice.mp3"]
+}
+```
+  </Tab>
+</Tabs>
+
+## 媒体值的形式
+
+| 分组 | 图片 | 视频 / 音频 | 本地素材在插件中的处理 |
+| --- | --- | --- | --- |
+| AC | HTTP(S) URL；拒绝图片 data URI | HTTP(S) URL 或 data URI | 图片上传为 URL；本地音视频编码为对应 MIME 的 Base64 data URI |
+| TT | HTTP(S) URL、`data:image/...;base64,...` 或有效图片的裸 Base64 | 最终请求仅写入 HTTP(S) URL | 图片上传；本地音视频或音视频 data URI 先上传，再提交公网 URL |
+| 21 | HTTP(S) URL | HTTP(S) URL | 图片上传；本地音视频或音视频 data URI 先上传，再提交公网 URL |
+| AP | HTTP(S) URL，包括首尾帧 | HTTP(S) URL | 图片上传；本地音视频或音视频 data URI 先上传，再提交公网 URL |
+
+AC 转换代码也会透传 `asset://` 图片、视频和音频地址，但本次文件无法确认各渠道是否可解析这些素材 ID，通用示例统一使用 HTTP(S) 直链。AC 的音视频 data URI 是代码已实现的提交形式，仍需以具体型号的服务端接受情况为准。
+
+TT、21、AP 收到本地音视频或 data URI 时，会调用 `POST /api/upload/presign`，按返回的 `upload_url` 执行 PUT，最后把 `public_url` 放入生成请求。上传能力不代表视频生成接口直接接受本地路径或音视频 Base64。21、AP 的图片和首尾帧不接受 Base64。
+
+## 首帧与首尾帧
+
+| 场景 | AC / TT | 21 | AP |
+| --- | --- | --- | --- |
+| 一张首帧 | `images: [firstUrl]` | `image_urls: [firstUrl]` | `first_frame: firstUrl` |
+| 首尾两张图 | `images: [firstUrl, lastUrl]` | `image_urls: [firstUrl, lastUrl]` | `first_frame: firstUrl` + `last_frame: lastUrl` |
+| 首帧 + 参考图 | 首帧排在 `images` 第一项，其余图随后 | 首帧排在 `image_urls` 第一项，其余图随后 | `first_frame` + `reference_images` |
+
+AC、TT、21 的数组没有 `first_frame` / `last_frame` 角色，以上是插件的素材排列方式，不等于服务端提供显式关键帧控制。AP 的独立字段才保留了首尾帧语义，且只接收图片 URL。
+
+## 数量与组合
+
+| 分组 | 图片 / 视频 / 音频数量 | 特别规则 |
+| --- | --- | --- |
+| AC | 默认代码校验为 30 / 10 / 10，型号覆盖见 [AC 表格](/api-reference/videos/manxue-ac/generation) | ac-2、ac-8 合计最多 30；ac-7 为 10 / 5 / 5；ac-13、ac-14、ac-16 不支持参考视频 |
+| TT | 插件没有对最终三类数组设置统一数量上限 | UI 提供的参考槽位数量不等于接口上限，以对应型号服务端规格为准 |
+| 21 | 9 / 3 / 3，代码校验 | 音频不能单独使用，需同时提供图片、视频或非空 `elements` |
+| AP | 2.5 型号界面声明 30 / 10 / 10；2.0 未明确 | ap-3 声明合计最多 30；当前请求构造代码没有数量校验 |
+
+图片、音频、视频各自计数。除明确列出合计限制的型号外，不要将某一组的合计上限套用到其他分组。
+
+## 插件配置与 API 字段的区别
+
+插件能读取 `referenceImages`、`reference_images`、`image_urls` 等多种输入别名，也能从混合素材槽位中识别图片、视频、音频，最终转换成上方表格中的字段。直接调用 API 时使用最终字段和字符串数组，不要提交宿主的 `参考图片MAP`、本地文件对象或插件别名对象。
+
+参考素材按选中顺序归入各自数组；同一 URL 被多次选中时，参考模式会保留位置。TT 还会检查提示词中的 `@图片1`、`@图片2` 等编号是否超过本次 `images` 数量；本次代码没有为所有分组定义通用的提示词引用标签协议。
+
+## 输出声音与参考音频
+
+`audios`、`audio_urls`、`reference_audios` 提供输入音频；`generate_audio` 控制输出声音。TT 从音频开关生成布尔值，21 固定提交 `true`，AC 与 AP 当前不提交该开关。未提交开关不代表模型不生成声音。

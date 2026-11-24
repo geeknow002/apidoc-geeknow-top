@@ -1,0 +1,60 @@
+---
+title: manxue 系列概览
+description: 按 AC、TT、21、AP 四组整理 manxue 视频请求格式与媒体参数。
+---
+
+# manxue 系列
+
+manxue 按模型名中的渠道后缀分为 **AC、TT、21、AP** 四组。同一组内的 2.0、2.5 型号复用请求结构，具体时长、清晰度和素材数量按型号区分。
+
+本组文档依据提供的视频插件 `main.py` 与 `index.html` 整理，描述插件实际提交的 JSON。代码校验与界面声明存在差异的项目会单独注明；未经过服务端实测的边界不作为已验证能力。
+
+## 请求格式对照
+
+| 项目 | AC | TT | 21 | AP |
+| --- | --- | --- | --- | --- |
+| 创建任务 | `POST /v1/videos` | `POST /v1/videos` | `POST /v1/videos` | `POST /v1/video/generations` |
+| 提示词 | `prompt` | `prompt` | `prompt` | `prompt` |
+| 时长 | `seconds`，字符串 | `seconds`，字符串 | `duration`，整数 | `duration`，整数 |
+| 画幅比例 | `aspect_ratio` | `aspect_ratio` | `ratio` | `aspect_ratio` |
+| 清晰度 | `resolution` | `resolution`；像素尺寸用 `size` | `resolution: "720p"` | `resolution` |
+| 参考图片 | `images: string[]` | `images: string[]` | `image_urls: string[]` | `reference_images: string[]` |
+| 参考视频 | `videos: string[]` | `videos: string[]` | `video_urls: string[]` | `reference_videos: string[]` |
+| 参考音频 | `audios: string[]` | `audios: string[]` | `audio_urls: string[]` | `reference_audios: string[]` |
+| 首帧 / 首尾帧 | 按顺序放入 `images` | 按顺序放入 `images` | 按顺序放入 `image_urls` | 独立的 `first_frame` / `last_frame` 字符串 |
+| 输出音频开关 | 插件不提交 | `generate_audio`，布尔值 | 插件固定提交 `generate_audio: true` | 插件不提交 |
+| 其他字段 | — | — | 可选 `elements` 主体素材 | 插件固定提交 `count: 1` |
+
+以上素材数组的元素是字符串，不是 `{"url": "..."}` 对象，也不使用 `content[]` 或 `role`。`generate_audio` 控制输出是否生成声音，与传入参考音频是两个不同参数。
+
+## 分组文档
+
+<CardGroup cols={2}>
+  <Card title="manxue AC" icon="sparkles" href="/api-reference/videos/manxue-ac/generation">
+    使用 images / videos / audios；按型号列出素材数量和时长差异。
+  </Card>
+  <Card title="manxue TT" icon="sparkles" href="/api-reference/videos/manxue-tt/generation">
+    与 AC 共用媒体字段，增加输出音频开关，支持图片 Base64。
+  </Card>
+  <Card title="manxue 21" icon="sparkles" href="/api-reference/videos/manxue-21/generation">
+    使用 image_urls / video_urls / audio_urls，支持 elements 主体素材。
+  </Card>
+  <Card title="manxue AP" icon="sparkles" href="/api-reference/videos/manxue-ap/generation">
+    使用 reference_* 素材数组、独立首尾帧和专用任务接口。
+  </Card>
+</CardGroup>
+
+## 公共约定
+
+- 请求域名使用 `https://td.geeknow.top`，请求头包含 `Authorization: Bearer YOUR_API_KEY` 与 `Content-Type: application/json`。
+- `model` 使用各组型号表中的完整名称；`prompt` 为非空字符串。
+- 文生视频省略媒体字段；参考生视频只填写实际使用的素材数组，空数组可以省略。
+- 通用接入优先使用公网 HTTP(S) 素材直链。文件路径需要先上传，不能直接写入 API 请求。
+- AC、TT、21 的首尾帧会作为普通图片数组提交，没有独立角色标记；不能据此承诺严格的首尾帧控制。AP 才有显式首尾帧字段。
+- 型号的时长校正、素材上传和别名转换属于插件行为；直接调用 API 时应自行按文档构造请求。
+
+## 阅读顺序
+
+1. [图片、视频与音频传参对照](./media-inputs)
+2. 按模型名选择上方 AC、TT、21 或 AP 请求文档
+3. [任务查询与结果下载](./query)
