@@ -1,0 +1,97 @@
+---
+title: MAGI-2 视频概览
+description: 说明 MAGI-2 的 parts 请求格式、输出规格、多模态参考限制和异步任务链路。
+---
+
+# MAGI-2 视频
+
+MAGI-2 是独立的视频生成系列，支持文生视频和图片、视频、音频参考。通过 Geeknow 的统一视频入口提交异步任务，请求体使用 `parts[]` 描述文本和参考素材。
+
+## 接口信息
+
+| 项目 | 说明 |
+| --- | --- |
+| Base URL | `https://td.geeknow.top` |
+| 创建任务 | `POST /v1/videos` |
+| 查询任务 | `GET /v1/videos/{task_id}` |
+| 下载内容 | `GET /v1/videos/{task_id}/content` |
+| 请求格式 | `application/json` |
+| 鉴权方式 | `Authorization: Bearer YOUR_API_KEY` |
+
+<CardGroup cols={2}>
+  <Card title="创建视频任务" icon="sparkles" href="/api-reference/videos/magi-2/generation">
+    使用 `prompt` 和 `parts[]` 提交文生视频或多模态参考任务。
+  </Card>
+  <Card title="查询视频任务" icon="hourglass" href="/api-reference/videos/magi-2/query">
+    轮询任务状态，读取成片地址或通过内容端点下载。
+  </Card>
+</CardGroup>
+
+## 输出规格
+
+| 项目 | 规则 |
+| --- | --- |
+| 模型 | `magi-2` |
+| 时长 | `duration` 为 `4` 到 `30` 秒的整数 |
+| 清晰度 | 固定 `1080p`，请求值使用小写 `p` |
+| 画幅 | `21:9`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16` |
+| 生成音频 | 使用布尔字段 `generateAudio` 控制 |
+| 随机种子 | 仅支持随机生成，请省略 `seed` |
+
+当前插件会将越界时长限制到 4–30 秒，不支持的画幅回退为 `16:9`。直接调用 API 时，请提交符合表中范围的值，不依赖插件的参数修正。
+
+## 请求结构
+
+| 字段 | 说明 |
+| --- | --- |
+| `model` | 固定使用 `magi-2` |
+| `prompt` | 公共视频入口要求的顶层提示词，与 `parts` 中的文本保持一致 |
+| `parts` | 包含且仅包含一项非空文本，可追加图片、视频和音频参考项 |
+| `duration` | 输出秒数 |
+| `aspectRatio` | 画幅比例，使用冒号，例如 `16:9` |
+| `resolution` | 固定为 `1080p` |
+| `generateAudio` | `true` 请求生成音频，`false` 关闭 |
+
+<Note>
+字段区分大小写：画幅使用 `aspectRatio`，音频开关使用 `generateAudio`。即使 `parts` 已有文本，也应同时提供顶层 `prompt`，避免公共入口报 `prompt_required`。
+</Note>
+
+## 生成方式
+
+| 方式 | `parts[]` 组成 | 说明 |
+| --- | --- | --- |
+| 文生视频 | 一项 `text` | 根据提示词生成视频 |
+| 图片参考 | `text` + `reference_image` | 可提供一张或多张参考图 |
+| 视频参考 | `text` + `reference_video` | 提供视频参考素材 |
+| 音频参考 | `text` + `reference_audio` | 提供音频参考素材 |
+| 混合参考 | `text` + 多种 `reference_*` 项 | 在一个请求中组合图片、视频和音频 |
+
+当前接入提供文生和参考两种模式，没有独立的 `first_frame` / `last_frame` 角色。单张图片也使用 `reference_image` 提交，不承诺首帧或尾帧约束。
+
+## 参考素材限制
+
+| 内容 | `type` | 数据字段 | 数量限制 |
+| --- | --- | --- | --- |
+| 文本 | `text` | `text` | 必须且只能有 1 项，去除首尾空白后最多 15000 个字符 |
+| 图片 | `reference_image` | `image.url` | 最多 10 张 |
+| 视频 | `reference_video` | `video.url` | 最多 5 段 |
+| 音频 | `reference_audio` | `audio.url` | 最多 5 段 |
+
+`parts` 合计为 1–21 项，包含文本项。参考模式至少提供一个媒体项，所有参考素材均应使用服务端可访问的公网 HTTPS URL，每个 URL 最多 8192 个字符。本地文件需要先上传为公网 URL，不能直接把本地路径或 Base64 data URI 放入 `parts`。
+
+素材需能被服务端直接下载和解析。媒体文件大小、编码和输入时长限制以服务端校验为准。
+
+## 异步调用流程
+
+1. 使用 `POST /v1/videos` 创建任务，保存响应中的 `id` 或 `task_id`。
+2. 使用 `GET /v1/videos/{task_id}` 查询，等待生成完成。
+3. 有可用成片地址时下载；没有可用直链时，使用带鉴权的 `/content` 端点。
+
+成功状态下若 `output.videoUrl` 字段存在但仍为空，应继续查询，等待成片地址就绪。创建成功只表示任务已受理，不代表视频已生成。
+
+## 相关页面
+
+- [MAGI-2 视频生成](./generation)
+- [MAGI-2 查询视频任务](./query)
+- [视频模型支持矩阵](/api-reference/videos/model-matrix)
+- [视频系列概览](/api-reference/videos/overview)

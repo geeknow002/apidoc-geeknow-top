@@ -1,0 +1,230 @@
+---
+title: MAGI-2 视频生成
+description: 使用 POST /v1/videos 以 parts 数组提交 MAGI-2 文生视频和图片、视频、音频参考任务。
+api: "POST /v1/videos"
+---
+
+# MAGI-2 视频生成
+
+通过 `POST /v1/videos` 创建 MAGI-2 异步视频任务。使用 `application/json` 提交 `prompt`、`parts` 和输出参数，模型固定为 `magi-2`。
+
+## 方法与路径
+
+```http
+POST /v1/videos
+```
+
+## 鉴权与请求头
+
+```http
+Authorization: Bearer YOUR_API_KEY
+Content-Type: application/json
+```
+
+## 快速开始
+
+<RequestExample>
+
+```bash 文生视频 cURL
+curl -sS -X POST https://td.geeknow.top/v1/videos \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "magi-2",
+    "prompt": "海浪轻拍日落下的沙滩，镜头缓缓向前，电影感光影",
+    "parts": [
+      {"type": "text", "text": "海浪轻拍日落下的沙滩，镜头缓缓向前，电影感光影"}
+    ],
+    "duration": 15,
+    "aspectRatio": "16:9",
+    "resolution": "1080p",
+    "generateAudio": true
+  }'
+```
+
+```python Python
+import requests
+
+prompt = "海浪轻拍日落下的沙滩，镜头缓缓向前，电影感光影"
+response = requests.post(
+    "https://td.geeknow.top/v1/videos",
+    headers={"Authorization": "Bearer YOUR_API_KEY"},
+    json={
+        "model": "magi-2",
+        "prompt": prompt,
+        "parts": [{"type": "text", "text": prompt}],
+        "duration": 15,
+        "aspectRatio": "16:9",
+        "resolution": "1080p",
+        "generateAudio": True,
+    },
+    timeout=120,
+)
+response.raise_for_status()
+print(response.json())
+```
+
+```javascript JavaScript
+const prompt = "海浪轻拍日落下的沙滩，镜头缓缓向前，电影感光影";
+const response = await fetch("https://td.geeknow.top/v1/videos", {
+  method: "POST",
+  headers: {
+    Authorization: "Bearer YOUR_API_KEY",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    model: "magi-2",
+    prompt,
+    parts: [{ type: "text", text: prompt }],
+    duration: 15,
+    aspectRatio: "16:9",
+    resolution: "1080p",
+    generateAudio: true,
+  }),
+});
+
+if (!response.ok) throw new Error(await response.text());
+console.log(await response.json());
+```
+
+</RequestExample>
+
+## 请求体
+
+<ParamField body="model" type="string" required>
+固定传 `magi-2`。
+</ParamField>
+
+<ParamField body="prompt" type="string" required>
+公共视频入口要求的非空提示词。与 `parts` 中唯一文本项的 `text` 保持一致，去除首尾空白后最多 15000 个字符。
+</ParamField>
+
+<ParamField body="parts" type="array<object>" required>
+内容数组，共 1–21 项。必须且只能包含一项非空 `text`，建议放在首项；其余项为 `reference_image`、`reference_video` 或 `reference_audio`。
+</ParamField>
+
+<ParamField body="parts[].type" type="string" required>
+支持 `text`、`reference_image`、`reference_video`、`reference_audio`。不使用其他系列的 `image_url` 类型或首尾帧 `role`。
+</ParamField>
+
+<ParamField body="parts[].text" type="string">
+`type: "text"` 时提供提示词。文本项不能缺失、为空或重复。
+</ParamField>
+
+<ParamField body="parts[].image.url" type="string">
+`type: "reference_image"` 时提供图片公网 HTTPS URL，最多 10 张图片。
+</ParamField>
+
+<ParamField body="parts[].video.url" type="string">
+`type: "reference_video"` 时提供视频公网 HTTPS URL，最多 5 段视频。
+</ParamField>
+
+<ParamField body="parts[].audio.url" type="string">
+`type: "reference_audio"` 时提供音频公网 HTTPS URL，最多 5 段音频。每个媒体 URL 最多 8192 个字符。
+</ParamField>
+
+<ParamField body="duration" type="integer" required>
+输出时长，单位为秒，传 `4` 到 `30` 的整数。
+</ParamField>
+
+<ParamField body="aspectRatio" type="string" required>
+画幅比例。支持 `21:9`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16`，例如 `16:9`。
+</ParamField>
+
+<ParamField body="resolution" type="string" required>
+固定传 `1080p`，注意小写 `p`。
+</ParamField>
+
+<ParamField body="generateAudio" type="boolean" required>
+是否生成音频。传 JSON 布尔值 `true` 或 `false`。
+</ParamField>
+
+<Note>
+仅支持随机种子，请省略 `seed`。当前插件即使读到指定种子，也会忽略该值并让上游随机生成。
+</Note>
+
+## 参考素材示例
+
+以下示例中的素材地址是占位符，调用时替换为服务端可访问的真实公网 HTTPS URL。
+
+### 图片参考
+
+```json
+{
+  "model": "magi-2",
+  "prompt": "参考图片中的人物与服装，生成人物沿海边漫步的镜头",
+  "parts": [
+    {"type": "text", "text": "参考图片中的人物与服装，生成人物沿海边漫步的镜头"},
+    {
+      "type": "reference_image",
+      "image": {"url": "https://assets.example.com/character.png"}
+    }
+  ],
+  "duration": 10,
+  "aspectRatio": "9:16",
+  "resolution": "1080p",
+  "generateAudio": false
+}
+```
+
+单图属于参考素材，不使用 `first_frame` / `last_frame` 语义。多图参考时，继续在 `parts` 中追加 `reference_image` 项。
+
+### 图片、视频和音频混合参考
+
+```json
+{
+  "model": "magi-2",
+  "prompt": "参考图片中的角色、视频中的舞蹈动作和音频的节奏，生成舞台表演视频",
+  "parts": [
+    {"type": "text", "text": "参考图片中的角色、视频中的舞蹈动作和音频的节奏，生成舞台表演视频"},
+    {
+      "type": "reference_image",
+      "image": {"url": "https://assets.example.com/character.png"}
+    },
+    {
+      "type": "reference_video",
+      "video": {"url": "https://assets.example.com/dance.mp4"}
+    },
+    {
+      "type": "reference_audio",
+      "audio": {"url": "https://assets.example.com/music.mp3"}
+    }
+  ],
+  "duration": 20,
+  "aspectRatio": "16:9",
+  "resolution": "1080p",
+  "generateAudio": true
+}
+```
+
+媒体的 `type` 与数据字段必须对应：`reference_image` 搭配 `image.url`，`reference_video` 搭配 `video.url`，`reference_audio` 搭配 `audio.url`。
+
+## 创建响应
+
+响应结构可能随渠道变化，以下为公共视频协议的结构示意：
+
+```json
+{
+  "id": "video_abc123",
+  "status": "queued"
+}
+```
+
+保存响应中的 `id` 或 `task_id`；适配层也兼容 `output.task_id`。然后调用 [任务查询接口](./query)。不要把一次 HTTP 调用的 `request_id` 当作任务 ID。
+
+## 常见问题
+
+| 问题 | 检查方式 |
+| --- | --- |
+| `prompt_required` | 顶层 `prompt` 与 `parts` 文本项都应非空，且保持一致 |
+| 文本项或类型错误 | `parts` 只保留一个 `text`，媒体类型使用本页列出的三种 `reference_*` |
+| 素材数量超限 | 最多 10 图、5 视频、5 音频，加文本项后合计不超过 21 项 |
+| 素材 URL 无效 | 使用公网 HTTPS，单条最多 8192 字符；本地文件先上传 |
+| 输出参数不符 | 使用 `duration`、`aspectRatio`、`resolution: "1080p"` 和布尔 `generateAudio` |
+| 创建后迟迟没有结果 | 查询原任务的状态与错误信息，不要反复创建新任务 |
+
+## 相关页面
+
+- [MAGI-2 视频概览](./overview)
+- [MAGI-2 查询视频任务](./query)
+- [视频模型支持矩阵](/api-reference/videos/model-matrix)

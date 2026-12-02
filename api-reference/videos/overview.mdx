@@ -14,6 +14,9 @@ description: 汇总按模型系列划分的视频接口文档。
   <Card title="manxue 系列" icon="sparkles" href="/api-reference/videos/manxue/overview">
     按 AC、TT、21、AP 分组，集中对照图片、视频、音频与首尾帧的请求格式。
   </Card>
+  <Card title="MAGI-2" icon="sparkles" href="/api-reference/videos/magi-2/overview">
+    `magi-2`，使用 `parts[]` 提交文生视频和图片、视频、音频参考；4–30 秒，固定 `1080p`，支持音频开关。
+  </Card>
   <Card title="Muse 视频" icon="sparkles" href="/api-reference/videos/muse/overview">
     `muse-video`，支持文生、首帧和多图参考；时长为 10、15 或 30 秒，同时提交 `duration` 整数和 `seconds` 字符串。
   </Card>
@@ -60,6 +63,7 @@ description: 汇总按模型系列划分的视频接口文档。
 | 模型系列 | 页面 | 说明 |
 | --- | --- | --- |
 | manxue AC / TT / 21 / AP | [概览](/api-reference/videos/manxue/overview) | 按渠道分组；对照媒体数组、时长、画幅与专用首尾帧字段 |
+| MAGI-2 | [概览](/api-reference/videos/magi-2/overview) | JSON `prompt` + `parts[]` 请求；`duration` 为 4–30 秒，固定 `1080p`；最多 10 图、5 视频、5 音频 |
 | Muse | [概览](/api-reference/videos/muse/overview) | `muse-video`；支持文生、首帧和多图参考；时长为 10、15 或 30 秒，同时传 `duration` 和 `seconds`；多图参考使用 `images` + `mode: "i2v"` |
 | MiniMax H3 | [概览](/api-reference/videos/minimax-h3/overview) | JSON `content[]` 请求；模型固定为 `MiniMax-H3`，输出 `768P`，支持文生、关键帧、参考图片、参考视频和参考音频 |
 | mini-2.0 | [概览](/api-reference/videos/mini-2.0/overview) | JSON 请求；使用 `duration`、`ratio`、固定 `resolution: "480p"` 和可选 `images` 数组 |
@@ -75,12 +79,13 @@ description: 汇总按模型系列划分的视频接口文档。
 
 1. [视频模型支持矩阵](./model-matrix)
 2. [manxue 系列与媒体参数](./manxue/overview)
-3. [Muse 视频概览](./muse/overview)
-4. [MiniMax H3 视频概览](./minimax-h3/overview)
-5. [mini-2.0 视频概览](./mini-2.0/overview)
-6. [Wan 3.0 视频概览](./wan3/overview)
-7. [Grok 视频概览](./grok/overview)
-8. [Sora 视频概览](./sora/overview)
-9. [Veo 视频概览](./veo/overview)
-10. [国产视频模型概览](./aigc/overview)
-11. [Seedance 2.0 概览](./seedance-2/overview)
+3. [MAGI-2 视频概览](./magi-2/overview)
+4. [Muse 视频概览](./muse/overview)
+5. [MiniMax H3 视频概览](./minimax-h3/overview)
+6. [mini-2.0 视频概览](./mini-2.0/overview)
+7. [Wan 3.0 视频概览](./wan3/overview)
+8. [Grok 视频概览](./grok/overview)
+9. [Sora 视频概览](./sora/overview)
+10. [Veo 视频概览](./veo/overview)
+11. [国产视频模型概览](./aigc/overview)
+12. [Seedance 2.0 概览](./seedance-2/overview)

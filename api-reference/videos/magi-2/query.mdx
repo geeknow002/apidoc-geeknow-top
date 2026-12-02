@@ -1,0 +1,154 @@
+---
+title: MAGI-2 查询视频任务
+description: 使用 GET /v1/videos/{task_id} 查询 MAGI-2 任务状态，处理 output.videoUrl 和内容端点下载。
+api: "GET /v1/videos/{task_id}"
+---
+
+# MAGI-2 查询视频任务
+
+创建任务后，使用返回的 `id` 或 `task_id` 查询生成状态。客户端统一调用 Geeknow 视频接口。
+
+## 方法与路径
+
+```http
+GET /v1/videos/{task_id}
+```
+
+## 请求示例
+
+<RequestExample>
+
+```bash cURL
+curl -sS \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  https://td.geeknow.top/v1/videos/video_abc123
+```
+
+```python Python
+from urllib.parse import quote
+import requests
+
+task_id = "video_abc123"
+response = requests.get(
+    f"https://td.geeknow.top/v1/videos/{quote(task_id, safe='')}",
+    headers={"Authorization": "Bearer YOUR_API_KEY"},
+    timeout=30,
+)
+response.raise_for_status()
+print(response.json())
+```
+
+```javascript JavaScript
+const taskId = "video_abc123";
+const response = await fetch(
+  `https://td.geeknow.top/v1/videos/${encodeURIComponent(taskId)}`,
+  { headers: { Authorization: "Bearer YOUR_API_KEY" } },
+);
+
+if (!response.ok) throw new Error(await response.text());
+console.log(await response.json());
+```
+
+</RequestExample>
+
+<ParamField path="task_id" type="string" required>
+创建响应中的任务 ID。将其作为一个路径段进行 URL 编码，保留原值，不使用 `request_id` 替代。
+</ParamField>
+
+## 响应结构
+
+不同渠道可能返回公共视频协议或保留部分原始字段。以下 JSON 为结构示意，不代表每个渠道都会返回全部字段。
+
+### 生成中
+
+```json
+{
+  "id": "video_abc123",
+  "status": "processing",
+  "progress": 45
+}
+```
+
+### 生成成功
+
+```json
+{
+  "id": "video_abc123",
+  "status": "succeeded",
+  "output": {
+    "videoUrl": "https://media.example.com/video_abc123.mp4"
+  }
+}
+```
+
+公共兼容响应也可能使用顶层 `video_url`、`url`、`content.url` 或嵌套 `task` 对象返回结果。读取响应中的实际字段，不要根据任务 ID 拼接成片地址。
+
+<ResponseField name="status" type="string">
+任务状态。适配层还兼容 `task.status`、`data.status`、`output.status` 和 `output.task_status` 等位置，状态值按小写比较。
+</ResponseField>
+
+<ResponseField name="progress" type="number">
+可选进度。兼容层可能使用 0–1 的小数或 0–100 的百分比；也可能不返回。不要只依赖进度值判断任务是否结束。
+</ResponseField>
+
+<ResponseField name="output.videoUrl" type="string">
+成片地址，注意 `videoUrl` 的大小写。成功状态下该字段存在但仍为空时，继续查询，等待地址就绪。
+</ResponseField>
+
+<ResponseField name="error" type="object">
+失败信息。具体结构随渠道变化，请保留响应中的错误码、消息和请求标识，便于排查。
+</ResponseField>
+
+## 状态处理
+
+当前适配层兼容以下常见状态值：
+
+| 客户端处理 | 状态值 |
+| --- | --- |
+| 继续查询 | `queued`、`pending`、`waiting`、`submitted`、`created` |
+| 正在生成，继续查询 | `processing`、`running`、`generating`、`in_progress` |
+| 检查结果地址 | `succeeded`、`success`、`completed`、`finish`、`finished`、`done` |
+| 结束并读取错误 | `failed`、`fail`、`error`、`aborted`、`cancelled`、`canceled`、`expired`、`deleted` |
+
+建议每隔数秒查询一次，并设置业务超时。HTTP 请求成功不代表视频生成成功，仍需检查任务状态；失败后先读取错误原因，再决定是否重新创建。
+
+## 成片地址与下载
+
+按以下顺序处理成功任务：
+
+1. 响应有可用成片地址时，使用返回的完整地址下载。
+2. `output.videoUrl` 存在但为空，且没有其他可用地址时，继续查询。
+3. 响应只返回成功状态而没有直链时，使用 `/content` 下载。
+4. 相对地址以 `/v1/tasks/` 开头时，使用 `/content` 读取，由网关处理上游制品地址。
+
+其他相对结果地址以 Geeknow Base URL 为基准解析。需要在自有存储长期保留视频时，取得结果后及时保存。
+
+### 直接下载
+
+对于响应中的外部媒体直链，使用完整 URL，不附带 Geeknow API Key：
+
+```bash
+RESULT_URL='替换为查询响应中的完整成片 URL'
+curl -sS -L --output result.mp4 "${RESULT_URL}"
+```
+
+### 内容端点下载
+
+```http
+GET /v1/videos/{task_id}/content
+```
+
+```bash
+curl -sS -L \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  --output result.mp4 \
+  https://td.geeknow.top/v1/videos/video_abc123/content
+```
+
+内容端点需要 Bearer 鉴权，也可作为直链下载失败后的备用方式。任务尚未完成或地址尚未就绪时，继续查询原任务。
+
+## 相关页面
+
+- [MAGI-2 视频概览](./overview)
+- [MAGI-2 视频生成](./generation)
+- [视频模型支持矩阵](/api-reference/videos/model-matrix)

@@ -199,6 +199,15 @@
             ]
           },
           {
+            "group": "MAGI-2",
+            "expanded": true,
+            "pages": [
+              "api-reference/videos/magi-2/overview",
+              "api-reference/videos/magi-2/generation",
+              "api-reference/videos/magi-2/query"
+            ]
+          },
+          {
             "group": "Muse 视频",
             "expanded": true,
             "pages": [

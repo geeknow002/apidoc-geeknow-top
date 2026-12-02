@@ -12,6 +12,7 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 | 模型家族 | 代表模型 | 文档页面 | 推荐入口 | 常用模式 | 参考素材传法 |
 | --- | --- | --- | --- | --- | --- |
 | manxue AC / TT / 21 / AP | `manxue-2.5-ac-8-720p`、`manxue-2.5-tt-1-720p`、`manxue-2.5-21`、`manxue-2.5-ap-1` | [概览](/api-reference/videos/manxue/overview) | AC / TT / 21：`/v1/videos`；AP：`/v1/video/generations` | 文生、图片参考、音视频参考；AP 有独立首尾帧 | 按分组使用三类字符串数组；数量与编码见分组文档 |
+| MAGI-2 | `magi-2` | [概览](/api-reference/videos/magi-2/overview) | `/v1/videos` | 文生视频、图片参考、视频参考、音频参考 | JSON `prompt` + `parts[]`；最多 10 图、5 视频、5 音频，固定 `1080p` |
 | Muse | `muse-video` | [概览](/api-reference/videos/muse/overview) | `/v1/videos` | 文生视频、首帧生视频、多图参考 | 首帧使用 JSON `image`；多图参考使用 `images` + `mode: "i2v"`，图片均为公网 URL |
 | Sora | `sora-2` | [概览](/api-reference/videos/sora/overview) | `/v1/videos` | 文生视频、首帧生视频 | JSON `input_reference` |
 | Veo | `veo_3_1`、`veo_3_1-fast` | [概览](/api-reference/videos/veo/overview) | `/v1/videos` | 文生视频、首尾帧、参考生视频 | JSON `input_reference` |
@@ -36,6 +37,24 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 | [AP](/api-reference/videos/manxue-ap/generation) | `POST /v1/video/generations` | `reference_images` / `reference_videos` / `reference_audios` | `duration` 整数、`aspect_ratio`；独立 `first_frame` / `last_frame` |
 
 完整映射见 [manxue 媒体参数对照](/api-reference/videos/manxue/media-inputs)。AC、TT、21 将首尾帧按顺序放入图片数组，没有独立关键帧角色；AP 使用专用字段。素材数量与媒体编码不能跨组套用。
+
+### MAGI-2
+
+| 项目 | 说明 |
+| --- | --- |
+| 模型示例 | `magi-2` |
+| 推荐入口 | `POST /v1/videos` |
+| 文档页面 | [MAGI-2 视频概览](/api-reference/videos/magi-2/overview) |
+| 请求格式 | `application/json` |
+| 常见字段 | `model`、`prompt`、`parts`、`duration`、`aspectRatio`、`resolution`、`generateAudio` |
+| 文本要求 | 顶层 `prompt` 与 `parts` 中唯一的 `text` 一致；非空且最多 15000 字符 |
+| 时长规则 | `duration` 支持 `4` 到 `30` 秒的整数 |
+| 画幅比例 | `21:9`、`16:9`、`4:3`、`1:1`、`3:4`、`9:16` |
+| 清晰度 | `resolution` 固定为 `1080p` |
+| 参考素材 | `reference_image` + `image.url` 最多 10 张；`reference_video` + `video.url` 最多 5 段；`reference_audio` + `audio.url` 最多 5 段 |
+| 素材地址 | 公网 HTTPS URL，每条最多 8192 字符；`parts` 含文本合计 1–21 项 |
+| 音频与种子 | 布尔 `generateAudio` 控制音频；仅支持随机种子，省略 `seed` |
+| 查询与下载 | `GET /v1/videos/{task_id}`；读取 `output.videoUrl` 等结果字段，无直链时使用 `/content` |
 
 ### Muse
 
@@ -228,6 +247,7 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 | 模型家族 | 文生视频 | 首帧生视频 | 首尾帧 | 参考生视频 | 音频开关 |
 | --- | --- | --- | --- | --- | --- |
 | manxue AC / TT / 21 / AP | 可提交纯文本任务 | AC / TT / 21 通过图片数组；AP 使用独立字段 | AC / TT / 21 作为参考图提交；AP 使用独立字段 | 按型号支持图片、视频、音频，详见分组限制 | TT 可控制；21 固定 true；AC / AP 不提交开关 |
+| MAGI-2 | 支持 | 使用图片参考，无独立首帧角色 | 当前接入不提供 | 支持最多 10 张图片、5 段视频和 5 段音频 | `generateAudio` |
 | Muse | 支持 | 支持单张首帧 | 当前接入不提供 | 支持多图参考；第一张作为起始画面，其余作主体、场景和风格参考 | 当前请求不提供 |
 | Sora | 支持 | 支持 | 部分场景依赖上游 | 部分场景通过多图参考实现 | 支持 |
 | Veo | 支持 | 可通过参考图实现 | 支持 | 支持 | 依赖上游 |
@@ -249,6 +269,7 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 
 | `model` | 归属 | 说明 |
 | --- | --- | --- |
+| `magi-2` | MAGI-2 | JSON `prompt` + `parts[]` 请求；`duration` 为 4–30 秒；`aspectRatio` 支持六种画幅，固定 `1080p`；可控制 `generateAudio`，仅支持随机种子。 |
 | `muse-video` | Muse | JSON 请求；时长为 10、15 或 30 秒，同时传 `duration` 整数与 `seconds` 字符串；`size` 传 `16:9`、`9:16` 或 `1:1`；首帧用 `image`，多图参考用 `images` + `mode: "i2v"`。 |
 | `mini-2.0` | mini-2.0 | JSON 请求；`duration` 支持 `4` 到 `15` 秒；`ratio` 仅支持 `16:9` / `9:16`；`resolution` 固定为 `480p`；参考图通过可选的 `images` 数组传入，最多 `9` 张。 |
 | `wan3.0-video` | Wan 3.0 | 通义万相 Wan 3.0 标准版；JSON 请求；`seconds` 支持 `2` 到 `30` 秒；`size` 支持 `480P`、`720P`、`1080P`；支持首帧、首尾帧、多图参考、参考视频和参考音频。 |
@@ -277,12 +298,13 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 ## 推荐阅读
 
 1. [manxue 分组与媒体参数](/api-reference/videos/manxue/overview)
-2. [Muse 视频概览](/api-reference/videos/muse/overview)
-3. [Grok 视频概览](/api-reference/videos/grok/overview)
-4. [MiniMax H3 视频概览](/api-reference/videos/minimax-h3/overview)
-5. [mini-2.0 视频概览](/api-reference/videos/mini-2.0/overview)
-6. [Wan 3.0 视频概览](/api-reference/videos/wan3/overview)
-7. [Omni 视频模型概览](/api-reference/videos/omni/overview)
-8. [Veo 视频概览](/api-reference/videos/veo/overview)
-9. 如果你要做图生视频，先确认目标模型需要的是 `image`、`images`、`input_reference`、`referenceImages` 还是 `first_frame_image` / `last_frame_image`。
-10. 如果你明确是 Kling 官方格式接入，再看 `/kling/v1/videos/*` 这一组路由。
+2. [MAGI-2 视频概览](/api-reference/videos/magi-2/overview)
+3. [Muse 视频概览](/api-reference/videos/muse/overview)
+4. [Grok 视频概览](/api-reference/videos/grok/overview)
+5. [MiniMax H3 视频概览](/api-reference/videos/minimax-h3/overview)
+6. [mini-2.0 视频概览](/api-reference/videos/mini-2.0/overview)
+7. [Wan 3.0 视频概览](/api-reference/videos/wan3/overview)
+8. [Omni 视频模型概览](/api-reference/videos/omni/overview)
+9. [Veo 视频概览](/api-reference/videos/veo/overview)
+10. 如果你要做图生视频，先确认目标模型需要的是 `parts`、`image`、`images`、`input_reference`、`referenceImages` 还是 `first_frame_image` / `last_frame_image`。
+11. 如果你明确是 Kling 官方格式接入，再看 `/kling/v1/videos/*` 这一组路由。
