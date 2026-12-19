@@ -71,7 +71,7 @@ OpenAI Responses 原生流式选项，用于控制流式事件中的 `obfuscatio
 <RequestExample>
 
 ```bash
-curl -X POST https://td.geeknow.top/v1/responses \
+curl -X POST https://td.geeknow.ai/v1/responses \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -89,7 +89,7 @@ curl -X POST https://td.geeknow.top/v1/responses \
 图片 URL 放在 `input_image.image_url`。如果传 base64，使用 `data:image/png;base64,...` 形式；具体是否支持取决于模型和通道，生产前请用当前 API Key 验证。
 
 ```bash
-curl -X POST https://td.geeknow.top/v1/responses \
+curl -X POST https://td.geeknow.ai/v1/responses \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -109,7 +109,7 @@ curl -X POST https://td.geeknow.top/v1/responses \
 ### 工具调用
 
 ```bash
-curl -X POST https://td.geeknow.top/v1/responses \
+curl -X POST https://td.geeknow.ai/v1/responses \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -136,7 +136,7 @@ curl -X POST https://td.geeknow.top/v1/responses \
 ### 流式输出
 
 ```bash
-curl -N -X POST https://td.geeknow.top/v1/responses \
+curl -N -X POST https://td.geeknow.ai/v1/responses \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -269,7 +269,7 @@ POST /v1/responses/compact
 用于把较长上下文压缩成适合后续继续对话的摘要。请求结构与 `/v1/responses` 接近，常用字段为 `model`、`input`、`instructions`、`previous_response_id`。
 
 ```bash
-curl -X POST https://td.geeknow.top/v1/responses/compact \
+curl -X POST https://td.geeknow.ai/v1/responses/compact \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{

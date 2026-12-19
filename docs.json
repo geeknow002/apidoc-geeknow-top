@@ -10,7 +10,7 @@
   "api": {
     "url": "full",
     "mdx": {
-      "server": "https://td.geeknow.top",
+      "server": "https://td.geeknow.ai",
       "auth": {
         "method": "bearer"
       }
@@ -196,6 +196,20 @@
             "expanded": true,
             "pages": [
               "api-reference/videos/manxue-ap/generation"
+            ]
+          },
+          {
+            "group": "manxue MAI",
+            "expanded": true,
+            "pages": [
+              "api-reference/videos/manxue-mai/generation"
+            ]
+          },
+          {
+            "group": "manxue SNU",
+            "expanded": true,
+            "pages": [
+              "api-reference/videos/manxue-snu/generation"
             ]
           },
           {

@@ -30,7 +30,7 @@ POST /v1/videos
 <RequestExample>
 
 ```bash cURL
-curl -X POST https://td.geeknow.top/v1/videos \
+curl -X POST https://td.geeknow.ai/v1/videos \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -42,7 +42,7 @@ curl -X POST https://td.geeknow.top/v1/videos \
 ```
 
 ```bash 文生视频 cURL
-curl -X POST https://td.geeknow.top/v1/videos \
+curl -X POST https://td.geeknow.ai/v1/videos \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -54,7 +54,7 @@ curl -X POST https://td.geeknow.top/v1/videos \
 ```
 
 ```bash 参考图生视频 cURL
-curl -X POST https://td.geeknow.top/v1/videos \
+curl -X POST https://td.geeknow.ai/v1/videos \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -70,7 +70,7 @@ curl -X POST https://td.geeknow.top/v1/videos \
 import requests
 
 resp = requests.post(
-    "https://td.geeknow.top/v1/videos",
+    "https://td.geeknow.ai/v1/videos",
     headers={
         "Authorization": "Bearer YOUR_API_KEY",
         "Content-Type": "application/json",
@@ -88,7 +88,7 @@ print(resp.json())
 ```
 
 ```javascript JavaScript
-const response = await fetch("https://td.geeknow.top/v1/videos", {
+const response = await fetch("https://td.geeknow.ai/v1/videos", {
   method: "POST",
   headers: {
     Authorization: "Bearer YOUR_API_KEY",
@@ -129,7 +129,7 @@ func main() {
 		panic(err)
 	}
 
-	req, err := http.NewRequest("POST", "https://td.geeknow.top/v1/videos", bytes.NewReader(body))
+	req, err := http.NewRequest("POST", "https://td.geeknow.ai/v1/videos", bytes.NewReader(body))
 	if err != nil {
 		panic(err)
 	}
@@ -168,7 +168,7 @@ public class Main {
         """;
 
         HttpRequest request = HttpRequest.newBuilder()
-            .uri(URI.create("https://td.geeknow.top/v1/videos"))
+            .uri(URI.create("https://td.geeknow.ai/v1/videos"))
             .header("Authorization", "Bearer YOUR_API_KEY")
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(json))
@@ -184,7 +184,7 @@ public class Main {
 
 ```php PHP
 <?php
-$ch = curl_init('https://td.geeknow.top/v1/videos');
+$ch = curl_init('https://td.geeknow.ai/v1/videos');
 
 $payload = [
     'model' => 'veo_3_1',
@@ -217,7 +217,7 @@ require "net/http"
 require "uri"
 require "json"
 
-uri = URI("https://td.geeknow.top/v1/videos")
+uri = URI("https://td.geeknow.ai/v1/videos")
 request = Net::HTTP::Post.new(uri)
 request["Authorization"] = "Bearer YOUR_API_KEY"
 request["Content-Type"] = "application/json"
@@ -239,7 +239,7 @@ puts response.body
 ```swift Swift
 import Foundation
 
-let url = URL(string: "https://td.geeknow.top/v1/videos")!
+let url = URL(string: "https://td.geeknow.ai/v1/videos")!
 var request = URLRequest(url: url)
 request.httpMethod = "POST"
 request.setValue("Bearer YOUR_API_KEY", forHTTPHeaderField: "Authorization")
@@ -283,7 +283,7 @@ var payload = new
     duration = 10
 };
 
-using var request = new HttpRequestMessage(HttpMethod.Post, "https://td.geeknow.top/v1/videos");
+using var request = new HttpRequestMessage(HttpMethod.Post, "https://td.geeknow.ai/v1/videos");
 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", "YOUR_API_KEY");
 request.Content = new StringContent(
     JsonSerializer.Serialize(payload),
@@ -308,7 +308,7 @@ Future<void> main() async {
   };
 
   final response = await http.post(
-    Uri.parse('https://td.geeknow.top/v1/videos'),
+    Uri.parse('https://td.geeknow.ai/v1/videos'),
     headers: {
       'Authorization': 'Bearer YOUR_API_KEY',
       'Content-Type': 'application/json',

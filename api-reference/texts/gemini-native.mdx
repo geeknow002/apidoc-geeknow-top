@@ -73,7 +73,7 @@ Gemini cached content 标识。
 <RequestExample>
 
 ```bash
-curl -X POST https://td.geeknow.top/v1beta/models/gemini-3.5-flash:generateContent \
+curl -X POST https://td.geeknow.ai/v1beta/models/gemini-3.5-flash:generateContent \
   -H "x-goog-api-key: YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -99,7 +99,7 @@ curl -X POST https://td.geeknow.top/v1beta/models/gemini-3.5-flash:generateConte
 Gemini 原生格式推荐用 `inlineData` 传 base64。URL 图片可使用 `fileData.fileUri`，但是否可用取决于模型和通道能否下载该 URL。
 
 ```bash
-curl -X POST https://td.geeknow.top/v1beta/models/gemini-3.5-flash:generateContent \
+curl -X POST https://td.geeknow.ai/v1beta/models/gemini-3.5-flash:generateContent \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -134,7 +134,7 @@ URL 图片写法：
 ### 流式生成
 
 ```bash
-curl -N -X POST https://td.geeknow.top/v1beta/models/gemini-3.5-flash:streamGenerateContent \
+curl -N -X POST https://td.geeknow.ai/v1beta/models/gemini-3.5-flash:streamGenerateContent \
   -H "x-goog-api-key: YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{

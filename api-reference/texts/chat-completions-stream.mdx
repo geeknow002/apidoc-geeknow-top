@@ -71,7 +71,7 @@ api: "POST /v1/chat/completions"
 <RequestExample>
 
 ```bash
-curl -N -X POST https://td.geeknow.top/v1/chat/completions \
+curl -N -X POST https://td.geeknow.ai/v1/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -94,7 +94,7 @@ curl -N -X POST https://td.geeknow.top/v1/chat/completions \
 图片 URL 需要能被上游模型公网下载；本地图片请先上传图床。base64 图片可使用 `data:image/png;base64,...` 形式放在 `image_url.url`。
 
 ```bash
-curl -N -X POST https://td.geeknow.top/v1/chat/completions \
+curl -N -X POST https://td.geeknow.ai/v1/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{

@@ -5,7 +5,7 @@ description: 基于当前站点实测的文本接口参数兼容性用例，帮�
 
 # 参数测试用例
 
-本页记录一组小请求测试，用来验证当前 API Key、模型和参数组合是否可用。基础参数测试时间为 2026-07-07，图像输入补测时间为 2026-07-12；公开文档示例统一使用 `https://td.geeknow.top`。模型和渠道会变化，生产环境请用自己的 API Key 重新跑一遍。
+本页记录一组小请求测试，用来验证当前 API Key、模型和参数组合是否可用。基础参数测试时间为 2026-07-07，图像输入补测时间为 2026-07-12；公开文档示例统一使用 `https://td.geeknow.ai`。模型和渠道会变化，生产环境请用自己的 API Key 重新跑一遍。
 
 <Info>
 OpenAI 官方模型清单可能先于当前站点更新。最近一次复查时，当前模型列表未返回 `gpt-5.6`，因此示例继续使用已验证的 `gpt-5.5`；如果你的模型列表已返回新模型，请先跑本页用例再切换生产配置。
@@ -62,7 +62,7 @@ OpenAI 官方模型清单可能先于当前站点更新。最近一次复查时�
 ## Chat JSON Schema
 
 ```bash
-curl -X POST https://td.geeknow.top/v1/chat/completions \
+curl -X POST https://td.geeknow.ai/v1/chat/completions \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -93,7 +93,7 @@ curl -X POST https://td.geeknow.top/v1/chat/completions \
 ## Responses JSON Schema
 
 ```bash
-curl -X POST https://td.geeknow.top/v1/responses \
+curl -X POST https://td.geeknow.ai/v1/responses \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -121,7 +121,7 @@ curl -X POST https://td.geeknow.top/v1/responses \
 ## Claude 工具调用
 
 ```bash
-curl -X POST https://td.geeknow.top/v1/messages \
+curl -X POST https://td.geeknow.ai/v1/messages \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{

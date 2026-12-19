@@ -88,7 +88,7 @@ Claude 工具列表，通常包含 `name`、`description` 与 `input_schema`。
 <RequestExample>
 
 ```bash
-curl -X POST https://td.geeknow.top/v1/messages \
+curl -X POST https://td.geeknow.ai/v1/messages \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -111,7 +111,7 @@ curl -X POST https://td.geeknow.top/v1/messages \
 URL 图片需要公网可访问。如果本地图片没有稳定 URL，先上传到图床，再把返回的 URL 放进 `source.url`。base64 图片则使用 `source.type: "base64"`，且 `data` 只放纯 base64 字符串。
 
 ```bash
-curl -X POST https://td.geeknow.top/v1/messages \
+curl -X POST https://td.geeknow.ai/v1/messages \
   -H "x-api-key: YOUR_API_KEY" \
   -H "anthropic-version: 2023-06-01" \
   -H "Content-Type: application/json" \
@@ -139,7 +139,7 @@ curl -X POST https://td.geeknow.top/v1/messages \
 base64 写法：
 
 ```bash
-curl -X POST https://td.geeknow.top/v1/messages \
+curl -X POST https://td.geeknow.ai/v1/messages \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -167,7 +167,7 @@ curl -X POST https://td.geeknow.top/v1/messages \
 ### 工具调用
 
 ```bash
-curl -X POST https://td.geeknow.top/v1/messages \
+curl -X POST https://td.geeknow.ai/v1/messages \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{

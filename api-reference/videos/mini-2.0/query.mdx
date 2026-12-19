@@ -17,7 +17,7 @@ GET /v1/videos/{task_id}
 <RequestExample>
 
 ```bash cURL
-curl -X GET https://td.geeknow.top/v1/videos/mini-2.0_xxx \
+curl -X GET https://td.geeknow.ai/v1/videos/mini-2.0_xxx \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
@@ -26,7 +26,7 @@ import requests
 
 task_id = "mini-2.0_xxx"
 resp = requests.get(
-    f"https://td.geeknow.top/v1/videos/{task_id}",
+    f"https://td.geeknow.ai/v1/videos/{task_id}",
     headers={"Authorization": "Bearer YOUR_API_KEY"},
     timeout=30,
 )
@@ -69,8 +69,8 @@ print(resp.json())
   "created_at": 1782690295,
   "completed_at": 1782690494,
   "duration": 8,
-  "url": "https://td.geeknow.top/v1/videos/mini-2.0_xxx/content",
-  "video_url": "https://td.geeknow.top/v1/videos/mini-2.0_xxx/content",
+  "url": "https://td.geeknow.ai/v1/videos/mini-2.0_xxx/content",
+  "video_url": "https://td.geeknow.ai/v1/videos/mini-2.0_xxx/content",
   "metadata": {},
   "error": null
 }
@@ -114,7 +114,7 @@ GET /v1/videos/{task_id}/content
 ```
 
 ```bash
-curl -L https://td.geeknow.top/v1/videos/mini-2.0_xxx/content \
+curl -L https://td.geeknow.ai/v1/videos/mini-2.0_xxx/content \
   -H "Authorization: Bearer YOUR_API_KEY" \
   --output result.mp4
 ```

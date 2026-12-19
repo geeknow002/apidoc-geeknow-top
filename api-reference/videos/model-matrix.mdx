@@ -12,6 +12,8 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 | 模型家族 | 代表模型 | 文档页面 | 推荐入口 | 常用模式 | 参考素材传法 |
 | --- | --- | --- | --- | --- | --- |
 | manxue AC / TT / 21 / AP | `manxue-2.5-ac-8-720p`、`manxue-2.5-tt-1-720p`、`manxue-2.5-21`、`manxue-2.5-ap-1` | [概览](/api-reference/videos/manxue/overview) | AC / TT / 21：`/v1/videos`；AP：`/v1/video/generations` | 文生、图片参考、音视频参考；AP 有独立首尾帧 | 按分组使用三类字符串数组；数量与编码见分组文档 |
+| manxue MAI | `manxue-2.5-mai` | [生成](/api-reference/videos/manxue-mai/generation) | `/v1/videos` | 文生、首帧、首尾帧、多模态参考 | JSON `referenceImages` / `referenceVideos` / `referenceAudios`；最多 30 图 / 10 视频 / 10 音频 |
+| manxue SNU | `manxue-2.5-snu-3` | [生成](/api-reference/videos/manxue-snu/generation) | `/v1/videos` | 文生、首帧、首尾帧、多模态参考 | JSON `reference_images` / `reference_videos` / `reference_audios`；素材上限由型号服务端校验 |
 | MAGI-2 | `magi-2` | [概览](/api-reference/videos/magi-2/overview) | `/v1/videos` | 文生视频、图片参考、视频参考、音频参考 | JSON `prompt` + `parts[]`；最多 10 图、5 视频、5 音频，固定 `1080p` |
 | Muse | `muse-video` | [概览](/api-reference/videos/muse/overview) | `/v1/videos` | 文生视频、首帧生视频、多图参考 | 首帧使用 JSON `image`；多图参考使用 `images` + `mode: "i2v"`，图片均为公网 URL |
 | Sora | `sora-2` | [概览](/api-reference/videos/sora/overview) | `/v1/videos` | 文生视频、首帧生视频 | JSON `input_reference` |
@@ -27,7 +29,7 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 
 ## 分家族说明
 
-### manxue AC / TT / 21 / AP
+### manxue AC / TT / 21 / AP / MAI / SNU
 
 | 分组 | 创建入口 | 媒体字段 | 主要差异 |
 | --- | --- | --- | --- |
@@ -35,8 +37,10 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 | [TT](/api-reference/videos/manxue-tt/generation) | `POST /v1/videos` | `images` / `videos` / `audios` | `seconds` 字符串、`aspect_ratio`、`generate_audio`；图片支持 Base64 |
 | [21](/api-reference/videos/manxue-21/generation) | `POST /v1/videos` | `image_urls` / `video_urls` / `audio_urls` | `duration` 整数、`ratio`；最多 9 图 / 3 视频 / 3 音频 |
 | [AP](/api-reference/videos/manxue-ap/generation) | `POST /v1/video/generations` | `reference_images` / `reference_videos` / `reference_audios` | `duration` 整数、`aspect_ratio`；独立 `first_frame` / `last_frame` |
+| [MAI](/api-reference/videos/manxue-mai/generation) | `POST /v1/videos` | `referenceImages` / `referenceVideos` / `referenceAudios` | `duration` 正整数、`ratio`、`generate_audio`；独立首尾帧不能与参考图片混传 |
+| [SNU](/api-reference/videos/manxue-snu/generation) | `POST /v1/videos` | `reference_images` / `reference_videos` / `reference_audios` | `seconds` 字符串，可提交 `"-1"`；首尾帧使用 `adaptive`，不能与任何参考素材混传 |
 
-完整映射见 [manxue 媒体参数对照](/api-reference/videos/manxue/media-inputs)。AC、TT、21 将首尾帧按顺序放入图片数组，没有独立关键帧角色；AP 使用专用字段。素材数量与媒体编码不能跨组套用。
+完整映射见 [manxue 媒体参数对照](/api-reference/videos/manxue/media-inputs)。AC、TT、21 将首尾帧按顺序放入图片数组，没有独立关键帧角色；AP、MAI、SNU 使用专用字段。素材数量与媒体编码不能跨组套用，SNU 自动时长也须由具体型号支持。
 
 ### MAGI-2
 
@@ -170,7 +174,7 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 | 时长规则 | `seconds` 支持 `2` 到 `30` 秒，默认 `5` |
 | 画幅比例 | `16:9`、`9:16`、`1:1`、`4:3`、`3:4`、`adaptive` |
 | 参考素材 | 参考图最多 `10` 张，参考视频最多 `5` 个，参考音频最多 `5` 个 |
-| 客户端域名 | `https://td.geeknow.top` |
+| 客户端域名 | `https://td.geeknow.ai` |
 
 ### Seedance 2.0
 
@@ -247,6 +251,8 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 | 模型家族 | 文生视频 | 首帧生视频 | 首尾帧 | 参考生视频 | 音频开关 |
 | --- | --- | --- | --- | --- | --- |
 | manxue AC / TT / 21 / AP | 可提交纯文本任务 | AC / TT / 21 通过图片数组；AP 使用独立字段 | AC / TT / 21 作为参考图提交；AP 使用独立字段 | 按型号支持图片、视频、音频，详见分组限制 | TT 可控制；21 固定 true；AC / AP 不提交开关 |
+| manxue MAI | 可提交纯文本任务 | `first_frame` | `first_frame` + `last_frame` | 最多 30 图 / 10 视频 / 10 音频；不能与帧字段混传参考图片 | `generate_audio` |
+| manxue SNU | 可提交纯文本任务 | `first_frame`，比例自适应 | `first_frame` + `last_frame`，比例自适应 | 素材数量按型号；不能与帧字段混传任何参考素材 | `generate_audio` |
 | MAGI-2 | 支持 | 使用图片参考，无独立首帧角色 | 当前接入不提供 | 支持最多 10 张图片、5 段视频和 5 段音频 | `generateAudio` |
 | Muse | 支持 | 支持单张首帧 | 当前接入不提供 | 支持多图参考；第一张作为起始画面，其余作主体、场景和风格参考 | 当前请求不提供 |
 | Sora | 支持 | 支持 | 部分场景依赖上游 | 部分场景通过多图参考实现 | 支持 |
@@ -269,6 +275,8 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 
 | `model` | 归属 | 说明 |
 | --- | --- | --- |
+| `manxue-2.5-mai` | manxue MAI | 系列示例，实际可用型号以账号为准；`duration` 整数、`ratio`、`resolution`；使用驼峰素材数组，独立首尾帧。 |
+| `manxue-2.5-snu-3` | manxue SNU | 系列示例，实际可用型号以账号为准；`seconds` 字符串、`aspect_ratio`、`reference_*`；支持该能力的型号可传 `"-1"` 自动时长。 |
 | `magi-2` | MAGI-2 | JSON `prompt` + `parts[]` 请求；`duration` 为 4–30 秒；`aspectRatio` 支持六种画幅，固定 `1080p`；可控制 `generateAudio`，仅支持随机种子。 |
 | `muse-video` | Muse | JSON 请求；时长为 10、15 或 30 秒，同时传 `duration` 整数与 `seconds` 字符串；`size` 传 `16:9`、`9:16` 或 `1:1`；首帧用 `image`，多图参考用 `images` + `mode: "i2v"`。 |
 | `mini-2.0` | mini-2.0 | JSON 请求；`duration` 支持 `4` 到 `15` 秒；`ratio` 仅支持 `16:9` / `9:16`；`resolution` 固定为 `480p`；参考图通过可选的 `images` 数组传入，最多 `9` 张。 |

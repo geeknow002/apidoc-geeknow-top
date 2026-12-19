@@ -23,7 +23,7 @@ POST /v1/videos
 <RequestExample>
 
 ```bash 文生视频 cURL
-curl -X POST https://td.geeknow.top/v1/videos \
+curl -X POST https://td.geeknow.ai/v1/videos \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -37,7 +37,7 @@ curl -X POST https://td.geeknow.top/v1/videos \
 ```
 
 ```bash 首帧生视频 cURL
-curl -X POST https://td.geeknow.top/v1/videos \
+curl -X POST https://td.geeknow.ai/v1/videos \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -50,7 +50,7 @@ curl -X POST https://td.geeknow.top/v1/videos \
 ```
 
 ```bash 首尾帧生视频 cURL
-curl -X POST https://td.geeknow.top/v1/videos \
+curl -X POST https://td.geeknow.ai/v1/videos \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -64,7 +64,7 @@ curl -X POST https://td.geeknow.top/v1/videos \
 ```
 
 ```bash 多参考素材 cURL
-curl -X POST https://td.geeknow.top/v1/videos \
+curl -X POST https://td.geeknow.ai/v1/videos \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -87,7 +87,7 @@ curl -X POST https://td.geeknow.top/v1/videos \
 ```
 
 ```bash 单个参考视频和音频 cURL
-curl -X POST https://td.geeknow.top/v1/videos \
+curl -X POST https://td.geeknow.ai/v1/videos \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -105,7 +105,7 @@ curl -X POST https://td.geeknow.top/v1/videos \
 import requests
 
 resp = requests.post(
-    "https://td.geeknow.top/v1/videos",
+    "https://td.geeknow.ai/v1/videos",
     headers={
         "Authorization": "Bearer YOUR_API_KEY",
         "Content-Type": "application/json",
@@ -125,7 +125,7 @@ print(resp.json())
 ```
 
 ```javascript JavaScript
-const response = await fetch("https://td.geeknow.top/v1/videos", {
+const response = await fetch("https://td.geeknow.ai/v1/videos", {
   method: "POST",
   headers: {
     Authorization: "Bearer YOUR_API_KEY",
@@ -170,7 +170,7 @@ func main() {
 		panic(err)
 	}
 
-	req, err := http.NewRequest("POST", "https://td.geeknow.top/v1/videos", bytes.NewReader(body))
+	req, err := http.NewRequest("POST", "https://td.geeknow.ai/v1/videos", bytes.NewReader(body))
 	if err != nil {
 		panic(err)
 	}

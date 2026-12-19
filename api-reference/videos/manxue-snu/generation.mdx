@@ -1,0 +1,123 @@
+---
+title: manxue SNU 视频生成
+description: SNU 系列通过公共视频接口提交 seconds、aspect_ratio 和 reference_*，支持自动时长及自适应首尾帧。
+api: POST /v1/videos
+---
+
+# manxue SNU
+
+SNU 使用 `POST /v1/videos` 创建异步任务。时长使用字符串 `seconds`，画幅使用 `aspect_ratio`，参考素材使用 `reference_images`、`reference_videos`、`reference_audios`。
+
+SNU 与 AP 的素材字段相同，但创建和查询都走公共 `/v1/videos` 路由，不能套用 AP 的专用任务接口。
+
+## 模型名与规格
+
+插件按 `manxue-2.0-snu`、`manxue-2.5-snu` 及其后缀识别 SNU 系列，保留完整模型名交给网关映射。以下示例使用 `manxue-2.5-snu-3`，实际调用应填写账号可用的完整型号。
+
+| 项目 | 插件处理规则 |
+| --- | --- |
+| 时长 | `seconds` 为正整数的字符串，未配置时默认 `"15"`；允许提交 `"-1"` 请求自动时长，须选择支持该能力的型号 |
+| 画幅比例 | `16:9`、`4:3`、`1:1`、`3:4`、`9:16`、`21:9`、`3:2`、`2:3`、`9:21`、`adaptive`；默认 `16:9` |
+| 清晰度 | `480p`、`720p`、`1080p`；默认 `720p` |
+| 参考素材数量 | 请求构造代码没有统一数量上限；按具体型号的服务端限制提交 |
+| 生成方式 | 文生视频、首帧生视频、首尾帧、多模态参考 |
+
+插件不按型号固定时长或素材数量，也没有把时长限制为 4–30 秒。界面的 50 个参考槽位是可选输入位置，不是服务端支持 50 个素材的承诺。
+
+## 完整请求示例
+
+```bash
+curl -X POST https://td.geeknow.ai/v1/videos \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "manxue-2.5-snu-3",
+    "prompt": "保持@image1中的人物外观，参考@video1的运镜和@audio1的节奏生成短片。",
+    "seconds": "8",
+    "aspect_ratio": "16:9",
+    "resolution": "720p",
+    "generate_audio": true,
+    "reference_images": ["https://example.com/character.png"],
+    "reference_videos": ["https://example.com/motion.mp4"],
+    "reference_audios": ["https://example.com/voice.mp3"]
+  }'
+```
+
+文生视频省略三类素材数组。界面提示可用 `@image1`、`@video1`、`@audio1` 引用各自数组中的素材，编号从 1 开始；插件不检查 SNU 提示词中的素材编号。
+
+## 请求参数
+
+| 参数 | 类型 | 说明 |
+| --- | --- | --- |
+| `model` | string | 必填，完整 SNU 型号 |
+| `prompt` | string | 必填，非空提示词 |
+| `seconds` | string | 正整数秒数的字符串；支持自动时长的型号可使用 `"-1"`；不使用 `duration` |
+| `aspect_ratio` | string | 上方画幅之一；提供首帧时插件强制提交 `adaptive` |
+| `resolution` | string | 小写 `480p` / `720p` / `1080p`；不使用 `size` |
+| `generate_audio` | boolean | 输出声音开关；插件未启用声音时提交 `false` |
+| `first_frame` | string | 可选，首帧图片 HTTP(S) URL |
+| `last_frame` | string | 可选，尾帧图片 HTTP(S) URL；必须同时有 `first_frame` |
+| `reference_images` | string[] | 可选，参考图片 HTTP(S) URL 数组 |
+| `reference_videos` | string[] | 可选，参考视频 HTTP(S) URL 数组 |
+| `reference_audios` | string[] | 可选，参考音频 HTTP(S) URL 数组 |
+
+素材数组的元素是 URL 字符串，不使用对象、`content[]` 或 `role`。不要把 MAI 的 30 / 10 / 10 上限套用到 SNU。
+
+## 首帧与首尾帧
+
+使用独立 `first_frame` / `last_frame`，画幅随输入图片自适应：
+
+```json
+{
+  "model": "manxue-2.5-snu-3",
+  "prompt": "从首帧画面平滑运镜，过渡到尾帧场景。",
+  "seconds": "8",
+  "aspect_ratio": "adaptive",
+  "resolution": "720p",
+  "generate_audio": false,
+  "first_frame": "https://example.com/start.png",
+  "last_frame": "https://example.com/end.png"
+}
+```
+
+- 仅首帧时省略 `last_frame`；不能单独提交尾帧。
+- 首帧或首尾帧不能与任何 `reference_images`、`reference_videos`、`reference_audios` 混传。
+- 只要提供 `first_frame`，插件就把 `aspect_ratio` 改为 `adaptive`；直接调用 API 时按上方示例填写。
+- 插件把输入比例别名 `auto` 转成 `adaptive`，最终 API 请求使用 `adaptive`。
+
+## 自动时长
+
+支持自动时长的型号可将 `seconds` 设为字符串 `"-1"`，例如：
+
+```json
+{
+  "model": "manxue-2.5-snu-3",
+  "prompt": "海浪轻轻拍打沙滩，镜头缓慢向前推进。",
+  "seconds": "-1",
+  "aspect_ratio": "16:9",
+  "resolution": "720p",
+  "generate_audio": false
+}
+```
+
+插件允许提交 `-1` 不代表所有 SNU 型号都支持自动时长。普通时长必须为正整数，`0`、其他负数及小数会被插件拒绝；最终支持的时长范围由网关及上游型号校验。
+
+## 可选字段
+
+以下字段在配置中非空时才提交，显式的 `false` 和 `0` 会保留。
+
+| 参数 | 插件处理规则 |
+| --- | --- |
+| `seed` | 按配置值透传；插件不校验范围 |
+| `watermark` | 转换为布尔值提交 |
+| `return_last_frame` | 转换为布尔值提交 |
+| `camera_fixed` | 转换为布尔值提交 |
+| `omni_reference_task_type` | 按配置值透传；当前 SNU 代码没有枚举或参考视频必填校验，具体含义与支持情况以服务端为准 |
+
+## 素材上传
+
+图片与首尾帧使用公网 HTTP(S) URL，不接受 Base64 或 `asset://`；本地图片由插件上传后转成 URL。本地音视频和音视频 data URI 先通过预签名上传，生成请求最终只包含公网 URL。具体流程见 [manxue 媒体参数对照](/api-reference/videos/manxue/media-inputs)。
+
+## 查询与下载
+
+创建成功后读取 `id`、`task_id` 或 `output.task_id`，使用 `GET /v1/videos/{task_id}` 查询。优先下载任务返回的视频 URL；必要时使用 `GET /v1/videos/{task_id}/content`。详见 [任务查询与下载](/api-reference/videos/manxue/query)。

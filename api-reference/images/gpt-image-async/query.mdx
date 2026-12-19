@@ -25,7 +25,7 @@ GET /v1/images/generations/async/{taskId}
 <RequestExample>
 
 ```bash cURL
-curl -X GET https://td.geeknow.top/v1/images/generations/async/task_img_abc123 \
+curl -X GET https://td.geeknow.ai/v1/images/generations/async/task_img_abc123 \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
@@ -35,7 +35,7 @@ import requests
 task_id = "task_img_abc123"
 
 resp = requests.get(
-    f"https://td.geeknow.top/v1/images/generations/async/{task_id}",
+    f"https://td.geeknow.ai/v1/images/generations/async/{task_id}",
     headers={"Authorization": "Bearer YOUR_API_KEY"},
     timeout=30,
 )
@@ -47,7 +47,7 @@ print(resp.json())
 const taskId = "task_img_abc123";
 
 const response = await fetch(
-  `https://td.geeknow.top/v1/images/generations/async/${taskId}`,
+  `https://td.geeknow.ai/v1/images/generations/async/${taskId}`,
   {
     method: "GET",
     headers: {

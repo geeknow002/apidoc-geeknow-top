@@ -1,6 +1,6 @@
 ---
 title: manxue 任务查询与下载
-description: 区分 AC / TT / 21 的公共查询路径与 AP 专用查询路径。
+description: 区分 AC / TT / 21 / MAI / SNU 的公共查询路径与 AP 专用查询路径。
 ---
 
 # 任务查询与下载
@@ -9,7 +9,7 @@ description: 区分 AC / TT / 21 的公共查询路径与 AP 专用查询路径�
 
 ## 路径对照
 
-| 操作 | AC / TT / 21 | AP |
+| 操作 | AC / TT / 21 / MAI / SNU | AP |
 | --- | --- | --- |
 | 创建 | `POST /v1/videos` | `POST /v1/video/generations` |
 | 查询 | `GET /v1/videos/{task_id}` | `GET /v1/video/generations/{task_no}` |
@@ -17,7 +17,7 @@ description: 区分 AC / TT / 21 的公共查询路径与 AP 专用查询路径�
 
 ## 读取任务标识
 
-AC、TT、21 按 `id` → `task_id` → `output.task_id` 的顺序读取任务标识。
+AC、TT、21、MAI、SNU 按 `id` → `task_id` → `output.task_id` 的顺序读取任务标识。
 
 ```json
 {
@@ -40,13 +40,13 @@ AP 按 `task_no` → 上述公共任务标识 → `data.task_no` → `data.task_
 ## 查询示例
 
 <CodeGroup>
-```bash AC / TT / 21
-curl https://td.geeknow.top/v1/videos/task_example \
+```bash AC / TT / 21 / MAI / SNU
+curl https://td.geeknow.ai/v1/videos/task_example \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
 ```bash AP
-curl https://td.geeknow.top/v1/video/generations/task_example \
+curl https://td.geeknow.ai/v1/video/generations/task_example \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 </CodeGroup>
@@ -77,10 +77,10 @@ HTTP 成功只表示查询完成，应继续读取任务状态。失败时读取
 }
 ```
 
-AC、TT、21 成功但没有可用 URL，或直链下载失败时，插件尝试带鉴权的公共下载接口：
+AC、TT、21、MAI、SNU 成功但没有可用 URL，或直链下载失败时，插件尝试带鉴权的公共下载接口：
 
 ```bash
-curl -L https://td.geeknow.top/v1/videos/task_example/content \
+curl -L https://td.geeknow.ai/v1/videos/task_example/content \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -o result.mp4
 ```
