@@ -1,14 +1,17 @@
 ---
-title: Muse 查询视频任务
-description: 使用任务 ID 查询 muse-video 生成状态、错误信息和视频下载地址。
+title: muse-video 系列任务查询
+description: 查询 muse-video-2.0 和 muse-video 的生成状态，处理失败信息，区分带鉴权的下载路径和公网直链。
 api: "GET /v1/videos/{task_id}"
 ---
 
-# Muse 查询视频任务
+# muse-video 系列任务查询
 
-提交 `muse-video` 任务后，使用创建响应中的 `id` 或 `task_id` 查询状态。任务完成后优先读取 `result.url`，再尝试兼容地址或内容代理。
+使用创建响应中的 `id` 或 `task_id` 查询任务。两个型号的查询路径相同，下载方式取决于创建时使用的 `model`。
 
-文生、首帧和多图参考任务共用此查询接口。
+| 型号 | 完成后如何下载 |
+| --- | --- |
+| [muse-video-2.0](./muse-video-2-0) | `video_url` 为相对路径，拼接到 `https://td.geeknow.ai` 后携带 API Key 下载。无需等待 `result.url` |
+| [muse-video](./generation) | 优先读取 `result.url`，公网媒体直链不携带 API Key。直链不可用时尝试 `/content` |
 
 ## 方法与路径
 
@@ -57,7 +60,7 @@ console.log(await response.json());
 
 </RequestExample>
 
-## Path Parameters
+## 路径参数
 
 <ParamField path="task_id" type="string" required>
 创建接口返回的 `id` 或 `task_id`。使用完整原值，不要自行添加模型前缀。
@@ -65,35 +68,47 @@ console.log(await response.json());
 
 ## 响应示例
 
-以下为查询响应的精简结构示例；可选字段、错误信息和结果地址以实际响应为准。
+以下是 `muse-video-2.0` 的查询示例。即使 HTTP 状态码为 `200`，也要检查任务的 `status`。
 
 <ResponseExample>
 
 ```json 200 - 处理中
 {
   "id": "task_abc123",
-  "model": "muse-video",
-  "status": "in_progress"
+  "task_id": "task_abc123",
+  "object": "video",
+  "model": "muse-video-2.0",
+  "status": "in_progress",
+  "progress": 45
 }
 ```
 
 ```json 200 - 已完成
 {
   "id": "task_abc123",
-  "model": "muse-video",
+  "task_id": "task_abc123",
+  "object": "video",
+  "model": "muse-video-2.0",
   "status": "completed",
-  "result": {
-    "url": "https://media.example.com/result.mp4"
-  },
-  "video_url": "https://td.geeknow.ai/v1/videos/task_abc123/content"
+  "progress": 100,
+  "video_url": "/v1/videos/task_abc123/content",
+  "url": "/v1/videos/task_abc123/content",
+  "metadata": {
+    "url": "/v1/videos/task_abc123/content"
+  }
 }
 ```
 
 ```json 200 - 生成失败
 {
   "id": "task_abc123",
+  "task_id": "task_abc123",
+  "object": "video",
+  "model": "muse-video-2.0",
   "status": "failed",
+  "progress": 0,
   "error": {
+    "code": "video_generation_failed",
     "message": "视频生成失败"
   }
 }
@@ -101,10 +116,30 @@ console.log(await response.json());
 
 </ResponseExample>
 
-## Response
+### 经典版完成示例
+
+`muse-video` 可能返回独立的公网结果地址。以下为精简示例。
+
+```json
+{
+  "id": "task_classic123",
+  "model": "muse-video",
+  "status": "completed",
+  "result": {
+    "url": "https://media.example.com/result.mp4"
+  },
+  "video_url": "https://td.geeknow.ai/v1/videos/task_classic123/content"
+}
+```
+
+## 响应字段
 
 <ResponseField name="id" type="string">
-任务 ID，与创建接口返回的任务标识对应。
+任务 ID，与创建时返回的值一致。2.0 同时返回相同的 `task_id`。
+</ResponseField>
+
+<ResponseField name="model" type="string">
+创建任务时提交的型号。2.0 所有时长均返回 `muse-video-2.0`。
 </ResponseField>
 
 <ResponseField name="status" type="string">
@@ -112,69 +147,106 @@ console.log(await response.json());
 </ResponseField>
 
 <ResponseField name="progress" type="number | string">
-可选进度。不要仅凭进度达到某个值判断完成，应以 `status` 为准。
+2.0 返回 0–100 的整数，完成时为 100。经典版可能省略或返回字符串。
 </ResponseField>
 
 <ResponseField name="result.url" type="string">
-优先使用的视频结果地址。直接使用返回的完整 URL，保留查询参数。
+经典版优先使用的结果地址。保留完整 URL 和查询参数。
 </ResponseField>
 
 <ResponseField name="video_url" type="string">
-兼容的视频地址，可能指向结果转存地址或网关 `/content` 端点。没有 `result.url` 时再读取。
+2.0 完成时返回 `/v1/videos/{task_id}/content`。经典版可在缺少 `result.url` 时读取。
 </ResponseField>
 
 <ResponseField name="url" type="string">
-兼容的视频地址。可在 `result.url` 和 `video_url` 缺失时使用；部分响应也可能通过 `video.url` 返回地址。
+2.0 的 `url` 和 `metadata.url` 与 `video_url` 指向同一路径。经典版可在 `result.url` 和 `video_url` 缺失时读取 `url` 或 `video.url`。
 </ResponseField>
 
 <ResponseField name="video_transfer.upload_error" type="string">
-可选的结果转存错误。若任务已完成且存在 `result.url`，先尝试该结果地址，不要将转存错误直接当作生成失败。
+经典版可选的结果转存错误。若任务已完成且存在 `result.url`，先尝试下载该地址。
 </ResponseField>
 
 <ResponseField name="error" type="object | string">
-任务失败信息。对象形式可读取 `message` 或 `code`；同时保留原始响应便于排查。
+2.0 失败时读取 `error.code` 和 `error.message`。经典版也可能直接返回错误字符串。
 </ResponseField>
 
 ## 状态处理建议
 
-| 客户端处理 | 状态值 |
-| --- | --- |
-| 继续轮询 | `queued`、`pending`、`processing`、`in_progress`、`running`、`generating` |
-| 视为完成 | `completed`、`succeeded`、`success` |
-| 停止轮询并处理失败 | `failed`、`fail`、`error`、`cancelled`、`canceled`、`expired`、`deleted` |
+| 客户端处理 | 2.0 状态 | 经典版可兼容的其他状态 |
+| --- | --- | --- |
+| 继续轮询 | `queued`、`in_progress` | `pending`、`processing`、`running`、`generating` |
+| 下载视频 | `completed` | `succeeded`、`success` |
+| 停止轮询并检查错误 | `failed` | `fail`、`error`、`cancelled`、`canceled`、`expired`、`deleted` |
 
-上表包含兼容状态，客户端建议将状态转为小写再判断。轮询间隔建议为 5 到 10 秒，并设置等待上限；遇到未知状态时保留响应排查，不要当作成功。
+建议每 5–10 秒查询一次，并设置等待上限。遇到 `unknown` 或其他未识别状态时，保留任务 ID 和响应排查，避免重复提交。
+
+### Python 轮询并下载 2.0 成片
+
+将 `task_abc123` 替换为创建响应中的任务 ID。示例最多等待 30 分钟，超时后可用同一 ID 继续查询。下载时用已知的本站域名和任务 ID 构造路径。
+
+```python
+import time
+from urllib.parse import quote
+
+import requests
+
+task_id = "task_abc123"
+url = "https://td.geeknow.ai/v1/videos/" + quote(task_id, safe="")
+headers = {"Authorization": "Bearer YOUR_API_KEY"}
+deadline = time.monotonic() + 30 * 60
+
+while time.monotonic() < deadline:
+    response = requests.get(url, headers=headers, timeout=30)
+    response.raise_for_status()
+    task = response.json()
+    status = task["status"]
+    if status == "completed":
+        break
+    if status == "failed":
+        raise RuntimeError(task.get("error", "视频生成失败"))
+    if status not in ("queued", "in_progress"):
+        raise RuntimeError(f"任务 {task_id} 状态异常 {status}")
+    time.sleep(10)
+else:
+    raise TimeoutError(f"等待超时，请继续查询任务 {task_id}")
+
+with requests.get(url + "/content", headers=headers, timeout=120, stream=True) as video:
+    video.raise_for_status()
+    with open("result.mp4", "wb") as output:
+        for chunk in video.iter_content(chunk_size=1024 * 1024):
+            output.write(chunk)
+```
 
 ## 下载视频
 
-### 结果地址优先级
+### 2.0 与经典版的内容下载接口
 
-1. 优先读取 `result.url`。
-2. 缺失时依次读取 `video_url`、`url`、`video.url`。
-3. 没有可用直链或直链下载失败时，尝试 `GET /v1/videos/{task_id}/content`。
-
-公开媒体直链使用返回的完整 URL 下载，不附带 Geeknow API Key：
-
-```bash
-RESULT_URL='替换为 result.url 返回的完整公网媒体地址'
-curl -sS -L --output result.mp4 "${RESULT_URL}"
-```
-
-如果返回地址指向 Geeknow 的 `/v1/videos/{task_id}/content`，则按下面的内容代理方式携带鉴权。
-
-### 内容代理
+2.0 可以直接使用任务 ID 构造下列请求。`video_url` 已含 `/v1`，拼接域名时只添加 `https://td.geeknow.ai`。
 
 ```http
 GET /v1/videos/{task_id}/content
 ```
 
 ```bash
-curl -sS -L https://td.geeknow.ai/v1/videos/task_abc123/content \
+curl --fail -sS -L https://td.geeknow.ai/v1/videos/task_abc123/content \
   -H "Authorization: Bearer YOUR_API_KEY" \
   --output result.mp4
 ```
 
-生成完成但下载失败时，保留任务 ID 和结果地址，先重试下载。若响应包含 `video_transfer.upload_error`，优先使用 `result.url` 获取视频。
+### 经典版结果地址优先级
+
+1. 优先读取 `result.url`。
+2. 缺失时依次读取 `video_url`、`url`、`video.url`。
+3. 没有可用直链或直链下载失败时，尝试 `GET /v1/videos/{task_id}/content`。
+
+下载公网媒体直链时使用完整 URL，不附带 Geeknow API Key。
+
+```bash
+RESULT_URL='替换为 result.url 返回的完整公网媒体地址'
+curl -sS -L --output result.mp4 "${RESULT_URL}"
+```
+
+如果地址指向本站 `/v1/videos/{task_id}/content`，按上面的内容下载示例携带鉴权。下载失败时使用原任务 ID 重试下载。
 
 ## 查询错误
 
@@ -187,6 +259,7 @@ curl -sS -L https://td.geeknow.ai/v1/videos/task_abc123/content \
 
 ## 相关页面
 
-- [Muse 视频概览](./overview)
-- [Muse 视频生成](./generation)
+- [muse-video 系列概览](./overview)
+- [muse-video-2.0 视频生成](./muse-video-2-0)
+- [muse-video 视频生成（经典版）](./generation)
 - [视频模型支持矩阵](/api-reference/videos/model-matrix)

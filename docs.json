@@ -222,10 +222,11 @@
             ]
           },
           {
-            "group": "Muse 视频",
+            "group": "muse-video 系列",
             "expanded": true,
             "pages": [
               "api-reference/videos/muse/overview",
+              "api-reference/videos/muse/muse-video-2-0",
               "api-reference/videos/muse/generation",
               "api-reference/videos/muse/query"
             ]

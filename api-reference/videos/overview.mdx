@@ -17,8 +17,8 @@ description: 汇总按模型系列划分的视频接口文档。
   <Card title="MAGI-2" icon="sparkles" href="/api-reference/videos/magi-2/overview">
     `magi-2`，使用 `parts[]` 提交文生视频和图片、视频、音频参考；4–30 秒，固定 `1080p`，支持音频开关。
   </Card>
-  <Card title="Muse 视频" icon="sparkles" href="/api-reference/videos/muse/overview">
-    `muse-video`，支持文生、首帧和多图参考；时长为 10、15 或 30 秒，同时提交 `duration` 整数和 `seconds` 字符串。
+  <Card title="muse-video 系列" icon="sparkles" href="/api-reference/videos/muse/overview">
+    `muse-video-2.0` 支持 4–60 秒、首尾帧、图片与音视频参考及续写。`muse-video` 支持 10、15 或 30 秒。
   </Card>
   <Card title="MiniMax H3" icon="sparkles" href="/api-reference/videos/minimax-h3/overview">
     使用 `content[]` 提交文生、关键帧和参考素材视频；输出固定为 `768P`，时长支持 1-15 秒。
@@ -64,7 +64,7 @@ description: 汇总按模型系列划分的视频接口文档。
 | --- | --- | --- |
 | manxue AC / TT / 21 / AP / MAI / SNU | [概览](/api-reference/videos/manxue/overview) | 按渠道分组；对照媒体数组、时长、画幅与专用首尾帧字段 |
 | MAGI-2 | [概览](/api-reference/videos/magi-2/overview) | JSON `prompt` + `parts[]` 请求；`duration` 为 4–30 秒，固定 `1080p`；最多 10 图、5 视频、5 音频 |
-| Muse | [概览](/api-reference/videos/muse/overview) | `muse-video`；支持文生、首帧和多图参考；时长为 10、15 或 30 秒，同时传 `duration` 和 `seconds`；多图参考使用 `images` + `mode: "i2v"` |
+| muse-video 系列 | [概览](/api-reference/videos/muse/overview) | [muse-video-2.0](/api-reference/videos/muse/muse-video-2-0) 用 `seconds` 指定 4–60 秒，默认 4 秒。[muse-video](/api-reference/videos/muse/generation) 同时传 `duration` 和 `seconds`，可选 10、15、30 秒 |
 | MiniMax H3 | [概览](/api-reference/videos/minimax-h3/overview) | JSON `content[]` 请求；模型固定为 `MiniMax-H3`，输出 `768P`，支持文生、关键帧、参考图片、参考视频和参考音频 |
 | mini-2.0 | [概览](/api-reference/videos/mini-2.0/overview) | JSON 请求；使用 `duration`、`ratio`、固定 `resolution: "480p"` 和可选 `images` 数组 |
 | Wan 3.0 | [概览](/api-reference/videos/wan3/overview) | 通义万相 `wan3.0-video` / `wan3.0-video-prime`，使用 `seconds`、`size`、`aspect_ratio`、`image`、`images` 和 `metadata` |
@@ -80,7 +80,7 @@ description: 汇总按模型系列划分的视频接口文档。
 1. [视频模型支持矩阵](./model-matrix)
 2. [manxue 系列与媒体参数](./manxue/overview)
 3. [MAGI-2 视频概览](./magi-2/overview)
-4. [Muse 视频概览](./muse/overview)
+4. [muse-video 系列概览](./muse/overview)
 5. [MiniMax H3 视频概览](./minimax-h3/overview)
 6. [mini-2.0 视频概览](./mini-2.0/overview)
 7. [Wan 3.0 视频概览](./wan3/overview)

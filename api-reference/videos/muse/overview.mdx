@@ -1,73 +1,57 @@
 ---
-title: Muse 视频概览
-description: 说明 muse-video 的文生、首帧与多图参考方式、请求字段和异步任务流程。
+title: muse-video 系列概览
+description: 对比 muse-video-2.0 与 muse-video 的时长、画幅、参考素材、任务查询和下载方式。
 ---
 
-# Muse 视频
+# muse-video 系列
 
-`muse-video` 通过统一视频接口提交 JSON 异步任务，支持文生视频、首帧生视频和多图参考。创建任务后，使用返回的任务 ID 查询状态并下载结果。
+两个型号共用视频任务接口。使用 `model` 选择型号，再按对应规则填写时长和素材。新接入需要首尾帧、音视频参考或视频续写时，选择 `muse-video-2.0`。
+
+<CardGroup cols={2}>
+  <Card title="muse-video-2.0" icon="clapperboard" href="/api-reference/videos/muse/muse-video-2-0">
+    支持 4–60 秒。查看 4 秒文生视频、31 秒多模态参考、首尾帧和续写示例。
+  </Card>
+  <Card title="muse-video（经典版）" icon="film" href="/api-reference/videos/muse/generation">
+    支持 10、15 或 30 秒。查看文生视频、首帧和多图参考示例。
+  </Card>
+</CardGroup>
+
+## 模型与参数
+
+| 项目 | `muse-video-2.0` | `muse-video` |
+| --- | --- | --- |
+| 必填字段 | `model`、`prompt` | `model`、`prompt`、`duration`、`seconds`、`size` |
+| 时长 | `seconds` 推荐用字符串，4–60 秒，按整秒指定，默认 4 秒 | 同时传 `duration` 整数和 `seconds` 字符串，数值一致，可选 10、15、30 秒 |
+| 画幅 | `aspect_ratio` 默认 `16:9`，还支持 `9:16`、`1:1`、`4:3`、`3:4`、`21:9` | `size` 支持 `16:9`、`9:16`、`1:1` |
+| 首尾帧 | `first_frame`、`last_frame` 各 1 张 | `image` 指定 1 张首帧 |
+| 参考图 | `reference_images`，与首尾帧合计最多 20 张 | `images` 数组配合 `mode: "i2v"`，第一张作为起始画面 |
+| 视频与音频 | `reference_videos`、`reference_audios` 各最多 5 段，`previous_video` 可另传 1 段用于续写 | 仅支持图片素材 |
+| 素材格式 | 公网 URL 或 Base64 Data URI | 公网图片 URL |
+| 成片下载 | 使用带鉴权的 `video_url` 相对路径 | 优先读取 `result.url`，也可尝试内容下载接口 |
+
+<Note>
+2.0 生成 4 秒和 31 秒视频都传 `"model": "muse-video-2.0"`，只需将 `seconds` 从 `"4"` 改为 `"31"`。多图参考直接传 `reference_images`，无需设置 `mode`。
+</Note>
 
 ## 接口路径
+
+使用 `https://td.geeknow.ai`，以下请求均携带 `Authorization: Bearer YOUR_API_KEY`。创建任务使用 `Content-Type: application/json`。
 
 | 操作 | 方法与路径 |
 | --- | --- |
 | 创建任务 | `POST /v1/videos` |
 | 查询任务 | `GET /v1/videos/{task_id}` |
-| 代理下载 | `GET /v1/videos/{task_id}/content` |
-
-请求域名统一使用 `https://td.geeknow.ai`，创建、查询和代理下载均使用 `Authorization: Bearer YOUR_API_KEY` 鉴权。
-
-## 模型与参数
-
-| 项目 | 说明 |
-| --- | --- |
-| 模型 | `muse-video` |
-| 请求格式 | `application/json` |
-| 提示词 | `prompt` 必填，不能为空或仅包含空白字符 |
-| 时长 | `10`、`15` 或 `30` 秒；同时传整数 `duration` 和字符串 `seconds`，两者数值一致 |
-| 画幅 | `size` 使用 `16:9`、`9:16` 或 `1:1` |
-| 首帧图片 | 可选 `image`，只传一个服务端可访问的公网图片 URL |
-| 多图参考 | `images` 使用公网图片 URL 数组，同时显式传 `mode: "i2v"` |
-| 结果读取 | 完成后优先使用 `result.url`，再尝试 `video_url`、`url` 或 `/content` |
-
-<Note>
-Muse 的 `size` 表示画幅比例。请传 `"16:9"` 等比例值，不要填写 `720P`、`1080P` 或 `1280x720`。时长需同时提交，例如 `"duration": 10` 和 `"seconds": "10"`；实际时长以生成结果为准。
-</Note>
-
-## 生成方式
-
-| 生成方式 | 请求字段 | 说明 |
-| --- | --- | --- |
-| 文生视频 | `model`、`prompt`、`duration`、`seconds`、`size` | 不传图片，也不显式传 `mode` |
-| 首帧生视频 | 基础字段 + `image` | 使用单张图片作为视频第一帧，省略 `mode` |
-| 参考生视频 | 基础字段 + `images` + `mode: "i2v"` | 第一张作为主要起始画面，其余作为主体、场景和风格参考 |
-
-图片使用服务端可以访问的公网 HTTP(S) URL，本地图片需要先[上传为公网 URL](/api-reference/uploads/image-upload)。单张首帧使用 `image` 字符串；参考生视频使用非空 `images` 数组，并保留预期的图片顺序。多图参考不接收 Base64 data URI 或 `asset://`。
-
-参考生视频至少提供一张图片。第一张图片用于起始画面，后续图片用于内容参考，不作为指定尾帧。此接口不提供独立尾帧、参考视频或参考音频字段。
+| 下载视频 | `GET /v1/videos/{task_id}/content` |
 
 ## 异步任务流程
 
-1. 提交 `POST /v1/videos`，保存响应中的 `id` 或 `task_id`。
-2. 使用 `GET /v1/videos/{task_id}` 轮询状态，建议间隔 5 到 10 秒。
-3. 状态为 `completed`、`succeeded` 或 `success` 时，优先读取 `result.url` 并保存视频。
-4. 没有可用直链时，使用带鉴权的 `GET /v1/videos/{task_id}/content` 尝试代理下载。
+1. 提交任务，保存响应中的 `id` 或 `task_id`。
+2. 每隔 5–10 秒[查询任务状态](./query)，并设置等待上限。HTTP `200` 表示查询成功，视频是否完成看 `status`。
+3. 生成完成后按型号下载。2.0 返回的路径已包含 `/v1`，直接拼到域名后。经典版返回公网直链时，下载请求不要携带 Geeknow API Key。
+4. 下载中断时用原任务 ID 重新下载，避免重复创建和计费。
 
-`video_transfer.upload_error` 表示结果转存出现问题。若任务已经完成且存在 `result.url`，应先尝试下载该地址；不要仅因转存失败就重新提交生成任务。
+## 相关页面
 
-## 创建与查询
-
-<CardGroup cols={2}>
-  <Card title="Muse 视频生成" icon="sparkles" href="/api-reference/videos/muse/generation">
-    查看文生、首帧和多图参考视频的请求示例与参数说明。
-  </Card>
-  <Card title="Muse 查询视频任务" icon="hourglass" href="/api-reference/videos/muse/query">
-    查询状态、读取结果地址，并处理转存或下载失败。
-  </Card>
-</CardGroup>
-
-## 推荐阅读
-
-1. [Muse 视频生成](./generation)
-2. [Muse 查询视频任务](./query)
-3. [视频模型支持矩阵](/api-reference/videos/model-matrix)
+- [muse-video 系列任务查询与下载](./query)
+- [上传本地素材](/api-reference/uploads/image-upload)
+- [视频模型支持矩阵](/api-reference/videos/model-matrix)

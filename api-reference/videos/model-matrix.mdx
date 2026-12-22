@@ -15,7 +15,8 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 | manxue MAI | `manxue-2.5-mai` | [生成](/api-reference/videos/manxue-mai/generation) | `/v1/videos` | 文生、首帧、首尾帧、多模态参考 | JSON `referenceImages` / `referenceVideos` / `referenceAudios`；最多 30 图 / 10 视频 / 10 音频 |
 | manxue SNU | `manxue-2.5-snu-3` | [生成](/api-reference/videos/manxue-snu/generation) | `/v1/videos` | 文生、首帧、首尾帧、多模态参考 | JSON `reference_images` / `reference_videos` / `reference_audios`；素材上限由型号服务端校验 |
 | MAGI-2 | `magi-2` | [概览](/api-reference/videos/magi-2/overview) | `/v1/videos` | 文生视频、图片参考、视频参考、音频参考 | JSON `prompt` + `parts[]`；最多 10 图、5 视频、5 音频，固定 `1080p` |
-| Muse | `muse-video` | [概览](/api-reference/videos/muse/overview) | `/v1/videos` | 文生视频、首帧生视频、多图参考 | 首帧使用 JSON `image`；多图参考使用 `images` + `mode: "i2v"`，图片均为公网 URL |
+| muse-video 系列 | `muse-video-2.0` | [2.0 生成](/api-reference/videos/muse/muse-video-2-0) | `/v1/videos` | 文生视频、首尾帧、多模态参考、续写 | `first_frame`、`last_frame`、`reference_images` 合计最多 20 张，另可传 5 段视频、5 段音频和 1 段续写视频 |
+| muse-video 系列 | `muse-video` | [经典版生成](/api-reference/videos/muse/generation) | `/v1/videos` | 文生视频、首帧生视频、多图参考 | 首帧使用 `image`，多图参考使用 `images` + `mode: "i2v"`，图片均为公网 URL |
 | Sora | `sora-2` | [概览](/api-reference/videos/sora/overview) | `/v1/videos` | 文生视频、首帧生视频 | JSON `input_reference` |
 | Veo | `veo_3_1`、`veo_3_1-fast` | [概览](/api-reference/videos/veo/overview) | `/v1/videos` | 文生视频、首尾帧、参考生视频 | JSON `input_reference` |
 | Grok Imagine | `grok-imagine-video`、`grok-imagine-video-1.5-preview` | [概览](/api-reference/videos/grok/overview) | `/v1/videos` | 文生视频、图生视频、参考图视频 | JSON `image` / `images`；参考图最多 `7` 张，1.5 Preview 使用 `images` |
@@ -60,13 +61,30 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 | 音频与种子 | 布尔 `generateAudio` 控制音频；仅支持随机种子，省略 `seed` |
 | 查询与下载 | `GET /v1/videos/{task_id}`；读取 `output.videoUrl` 等结果字段，无直链时使用 `/content` |
 
-### Muse
+### muse-video 系列
+
+两个型号均使用 `POST /v1/videos` 提交 JSON 任务，共用[任务查询接口](/api-reference/videos/muse/query)。选型见 [muse-video 系列概览](/api-reference/videos/muse/overview)。
+
+#### muse-video-2.0
+
+| 项目 | 说明 |
+| --- | --- |
+| 文档页面 | [muse-video-2.0 视频生成](/api-reference/videos/muse/muse-video-2-0) |
+| 必填字段 | `model`、`prompt` |
+| 时长规则 | `seconds` 支持 4–60 秒，按整秒指定，推荐传字符串，默认 4 秒。兼容 `duration`，两者同时提交时数值一致 |
+| 画幅比例 | `aspect_ratio` 默认 `16:9`，还支持 `9:16`、`1:1`、`4:3`、`3:4`、`21:9` |
+| 图片 | `first_frame`、`last_frame` 各最多 1 张，与 `reference_images` 合计最多 20 张 |
+| 音视频 | `reference_videos`、`reference_audios` 各最多 5 段。`previous_video` 单独传 1 段用于续写 |
+| 素材格式 | 公网 URL 或 Base64 Data URI |
+| 结果读取 | 完成后使用 `video_url` 返回的 `/v1/videos/{task_id}/content` 相对路径，携带 API Key 下载 |
+
+#### muse-video（经典版）
 
 | 项目 | 说明 |
 | --- | --- |
 | 模型示例 | `muse-video` |
 | 推荐入口 | `POST /v1/videos` |
-| 文档页面 | [Muse 视频概览](/api-reference/videos/muse/overview) |
+| 文档页面 | [muse-video 视频生成](/api-reference/videos/muse/generation) |
 | 请求格式 | `application/json` |
 | 常见字段 | `model`、`prompt`、`duration`、`seconds`、`size`、`image`、`images`、`mode` |
 | 时长规则 | `10`、`15` 或 `30` 秒；同时提交 `duration` 整数与 `seconds` 字符串，数值保持一致；实际时长以生成结果为准 |
@@ -254,7 +272,8 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 | manxue MAI | 可提交纯文本任务 | `first_frame` | `first_frame` + `last_frame` | 最多 30 图 / 10 视频 / 10 音频；不能与帧字段混传参考图片 | `generate_audio` |
 | manxue SNU | 可提交纯文本任务 | `first_frame`，比例自适应 | `first_frame` + `last_frame`，比例自适应 | 素材数量按型号；不能与帧字段混传任何参考素材 | `generate_audio` |
 | MAGI-2 | 支持 | 使用图片参考，无独立首帧角色 | 当前接入不提供 | 支持最多 10 张图片、5 段视频和 5 段音频 | `generateAudio` |
-| Muse | 支持 | 支持单张首帧 | 当前接入不提供 | 支持多图参考；第一张作为起始画面，其余作主体、场景和风格参考 | 当前请求不提供 |
+| `muse-video-2.0` | 支持 | `first_frame` | `first_frame` + `last_frame` | 最多 20 图（含首尾帧）、5 视频、5 音频，另可传 `previous_video` 续写 | `mute_voice` 控制人物静音，仍可保留环境声和音乐 |
+| `muse-video` | 支持 | 支持单张首帧 | 当前接入不提供 | 支持多图参考，第一张作为起始画面，其余作主体、场景和风格参考 | 当前请求不提供 |
 | Sora | 支持 | 支持 | 部分场景依赖上游 | 部分场景通过多图参考实现 | 支持 |
 | Veo | 支持 | 可通过参考图实现 | 支持 | 支持 | 依赖上游 |
 | Grok Imagine | 支持 | 支持 | 依赖上游 | 支持 | 依赖上游 |
@@ -278,7 +297,8 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 | `manxue-2.5-mai` | manxue MAI | 系列示例，实际可用型号以账号为准；`duration` 整数、`ratio`、`resolution`；使用驼峰素材数组，独立首尾帧。 |
 | `manxue-2.5-snu-3` | manxue SNU | 系列示例，实际可用型号以账号为准；`seconds` 字符串、`aspect_ratio`、`reference_*`；支持该能力的型号可传 `"-1"` 自动时长。 |
 | `magi-2` | MAGI-2 | JSON `prompt` + `parts[]` 请求；`duration` 为 4–30 秒；`aspectRatio` 支持六种画幅，固定 `1080p`；可控制 `generateAudio`，仅支持随机种子。 |
-| `muse-video` | Muse | JSON 请求；时长为 10、15 或 30 秒，同时传 `duration` 整数与 `seconds` 字符串；`size` 传 `16:9`、`9:16` 或 `1:1`；首帧用 `image`，多图参考用 `images` + `mode: "i2v"`。 |
+| `muse-video-2.0` | muse-video 系列 | JSON 请求，`seconds` 支持 4–60 秒，默认 4 秒。超过 30 秒继续使用同一型号，按输出秒数计费。 |
+| `muse-video` | muse-video 系列 | JSON 请求，时长为 10、15 或 30 秒，同时传 `duration` 整数与 `seconds` 字符串。`size` 传 `16:9`、`9:16` 或 `1:1`。首帧用 `image`，多图参考用 `images` + `mode: "i2v"`。 |
 | `mini-2.0` | mini-2.0 | JSON 请求；`duration` 支持 `4` 到 `15` 秒；`ratio` 仅支持 `16:9` / `9:16`；`resolution` 固定为 `480p`；参考图通过可选的 `images` 数组传入，最多 `9` 张。 |
 | `wan3.0-video` | Wan 3.0 | 通义万相 Wan 3.0 标准版；JSON 请求；`seconds` 支持 `2` 到 `30` 秒；`size` 支持 `480P`、`720P`、`1080P`；支持首帧、首尾帧、多图参考、参考视频和参考音频。 |
 | `wan3.0-video-prime` | Wan 3.0 | 通义万相 Wan 3.0 优速版；参数格式与 `wan3.0-video` 一致，适合需要更快端到端处理的任务。 |
@@ -307,7 +327,7 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 
 1. [manxue 分组与媒体参数](/api-reference/videos/manxue/overview)
 2. [MAGI-2 视频概览](/api-reference/videos/magi-2/overview)
-3. [Muse 视频概览](/api-reference/videos/muse/overview)
+3. [muse-video 系列概览](/api-reference/videos/muse/overview)
 4. [Grok 视频概览](/api-reference/videos/grok/overview)
 5. [MiniMax H3 视频概览](/api-reference/videos/minimax-h3/overview)
 6. [mini-2.0 视频概览](/api-reference/videos/mini-2.0/overview)

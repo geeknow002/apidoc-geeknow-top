@@ -1,10 +1,14 @@
 ---
-title: Muse 视频生成
+title: muse-video 视频生成（经典版）
 description: 使用 POST /v1/videos 调用 muse-video，以 JSON 提交文生、首帧和多图参考视频任务。
 api: "POST /v1/videos"
 ---
 
-# Muse 视频生成
+# muse-video 视频生成（经典版）
+
+<Note>
+本页适用于 `muse-video`。需要 4–60 秒任意整数时长、尾帧、音视频参考或续写时，请使用 [muse-video-2.0](./muse-video-2-0)。
+</Note>
 
 `muse-video` 使用 `application/json` 提交异步视频任务。基础字段为 `model`、`prompt`、`duration`、`seconds` 和 `size`。首帧生视频追加单个 `image` URL；多图参考使用 `images` URL 数组，并传 `mode: "i2v"`。
 
@@ -229,7 +233,8 @@ console.log(result.id || result.task_id);
 
 ## 相关接口
 
-- [Muse 视频概览](./overview)
-- [Muse 查询视频任务](./query)
+- [muse-video 系列概览](./overview)
+- [muse-video-2.0 视频生成](./muse-video-2-0)
+- [muse-video 系列任务查询](./query)
 - [图片上传](/api-reference/uploads/image-upload)
 - [视频模型支持矩阵](/api-reference/videos/model-matrix)
