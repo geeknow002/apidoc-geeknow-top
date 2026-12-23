@@ -1,6 +1,6 @@
 ---
 title: 图像系列概览
-description: 汇总图像生成、GPT Image 2.6 GIF 动图、图像编辑、异步任务、素材上传，以及 OpenAI OG 与 Gemini GG 图像任务接入能力。
+description: 汇总图像生成、GPT Image 2.6 GIF 动图、图像编辑、Seedream 图层拆解、异步任务、素材上传及 OpenAI OG 与 Gemini GG 接口。
 ---
 
 # 图像系列
@@ -44,8 +44,11 @@ description: 汇总图像生成、GPT Image 2.6 GIF 动图、图像编辑、异�
   <Card title="Gemini 系列（GG）" icon="image" href="/api-reference/images/gemini-gg/overview">
     `POST /v1/videos` 与 `GET /v1/videos/{task_id}`，用于 `GG` 图像任务。
   </Card>
+  <Card title="Seedream 图像任务" icon="layer-group" href="/api-reference/images/seedream/overview">
+    `POST /v1/images/tasks`，对比 5.5、5.0 Pro、Lite 和 Flash 的参考图编辑、尺寸和图层拆解能力。
+  </Card>
   <Card title="Doubao Seedream" icon="image-upscale" href="/api-reference/images/doubao-seedream/generation">
-    `POST /v1/images/generations`，支持 Seedream 文生图与图生图。
+    `POST /v1/images/generations`，使用 `doubao-seedream-5-0-260128` 等带日期的型号。
   </Card>
   <Card title="OpenAI Images 兼容" icon="wand-sparkles" href="/api-reference/images/gpt-image-1/overview">
     基于 `POST /v1/images/generations`、`POST /v1/images/edits`、`POST /v1/edits` 的兼容入口说明。
@@ -65,6 +68,8 @@ description: 汇总图像生成、GPT Image 2.6 GIF 动图、图像编辑、异�
 | `POST` | `/v1/images/generations` | 图像生成入口；GPT Image 2.6 可通过 `output_format: "gif"` 请求动图 |
 | `POST` | `/v1/images/generations/async` | 图像异步生成入口 |
 | `GET` | `/v1/images/generations/async/{taskId}` | 图像异步任务查询 |
+| `POST` | `/v1/images/tasks` | [Seedream 生成、编辑与图层拆解](/api-reference/images/seedream/overview) |
+| `GET` | `/v1/images/tasks/{task_id}` | [Seedream 状态、图片与图层信息](/api-reference/images/seedream/query) |
 | `POST` | `/v1/videos` | OpenAI OG / Gemini GG 图像任务提交 |
 | `GET` | `/v1/videos/{task_id}` | OpenAI OG / Gemini GG 图像任务查询 |
 | `POST` | `/v1/images/edits` | OpenAI Images 兼容编辑入口 |
@@ -103,3 +108,5 @@ description: 汇总图像生成、GPT Image 2.6 GIF 动图、图像编辑、异�
 16. [图像异步生成 API](/api-reference/images/gpt-image-async/generation)
 17. [Doubao Seedream 生成图像 API](/api-reference/images/doubao-seedream/generation)
 18. [OpenAI Images 兼容概览](/api-reference/images/gpt-image-1/overview)
+19. [Seedream 图像任务概览](/api-reference/images/seedream/overview)
+20. [Seedream 任务查询与下载](/api-reference/images/seedream/query)

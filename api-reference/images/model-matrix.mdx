@@ -5,7 +5,7 @@ description: 汇总当前图像相关接口支持的模型家族、入口路由�
 
 # 图像模型支持矩阵
 
-当前对外图像能力并不只有单一的 `gpt-image-*` 模型。图像侧覆盖 Gemini、豆包 Seedream、Grok Image、GPT Image 与 OpenAI Images 兼容模型等多条模型线，它们对入口、参考图、尺寸和返回格式的要求并不完全一致。
+下表按模型家族列出生成入口、参考图格式和结果字段。`seedream-5.5` 与 `seedream-5.0-*` 使用 Seedream 图像任务接口，带日期的 `doubao-seedream-*` 型号请查看豆包 Seedream。
 
 <Info>
 如果你只想找“该用哪个接口”，优先看“推荐入口”这一列；如果你只想找“这个模型能不能图生图”，优先看“参考图输入”这一列。
@@ -25,6 +25,7 @@ description: 汇总当前图像相关接口支持的模型家族、入口路由�
 | gpt-image-2-vip | `gpt-image-2-vip` | `/v1/images/generations` | JSON `image`，支持多张 Base64 | `url` 或 `b64_json` |
 | 图像异步生成 | `gpt-image-2`、`gpt-image-2-pro`、`gpt-image-2.5-flare`、`gpt-image-2.5-sunburst`、`gpt-image-2-vip`、Doubao Seedream、Gemini 图像模型 | `/v1/images/generations/async` + 查询接口 | JSON `image`，异步通道目前只接受公网 `http(s)` URL | 先返回任务对象，完成后查询返回结果对象 |
 | OpenAI OG / Gemini GG | `image2`、`image2-low`、`image2-medium`、`image2-high`、`image2-high-2k`、`GG-2.5`、`GG-3.0`、`GG-3.1`、`gg-3.1-4k` | `/v1/videos` + `/v1/videos/{task_id}` | `image` / `images` / `input_reference` | 先返回任务 ID，再查询 `output.file_infos[].file_url` |
+| [Seedream 图像任务](/api-reference/images/seedream/overview) | `seedream-5.5`、`seedream-5.0-pro`、`seedream-5.0-lite`、`seedream-5.0-flash` | `/v1/images/tasks` | `reference_images` 公网 URL，最多 14 张，拆层限 1 张 | `task_id`，完成后读取 `images[].url` 和可选的 `layer` |
 | 豆包 Seedream | `doubao-seedream-4-0-250828`、`doubao-seedream-4-5-251128`、`doubao-seedream-5-0-260128` | `/v1/images/generations` 或 `/v1/images/generations/async` | JSON `image`，通常为 Base64 数组 | `url`、`b64_json` 或异步任务 ID |
 | Grok Image | `grok-4-2-image` | `/v1/images/generations` | JSON `image`，通常为 Base64 数组 | 主要是 `url` |
 | OpenAI Images 兼容 | `gpt-image-1`、`dall-e-3`、`dall-e-2` | `/v1/images/generations`、`/v1/images/edits` | `image` / `mask` | `url` 或 `b64_json` |
@@ -157,6 +158,19 @@ description: 汇总当前图像相关接口支持的模型家族、入口路由�
 | 结果获取 | 提交后保存任务 ID，查询完成后读取 `data[].url` 或 `data[].b64_json` |
 | 适用场景 | 高分辨率、参考图或耗时较长的图像生成任务 |
 | 详细页面 | [提交任务](/api-reference/images/gpt-image-async/generation) / [查询任务](/api-reference/images/gpt-image-async/query) |
+
+### Seedream 图像任务
+
+使用 `POST /v1/images/tasks` 提交，保存 `task_id`，再通过 [`GET /v1/images/tasks/{task_id}`](/api-reference/images/seedream/query) 查询状态和下载图片。普通生成和编辑一次可请求 1–16 张图片。拆解时只传 1 张参考图，`n` 固定为 1。
+
+| 模型与创建示例 | `resolution` 档位 | 默认值 | 图层拆解 |
+| --- | --- | --- | --- |
+| [`seedream-5.5`](/api-reference/images/seedream/seedream-5-5) | 1K、1.5K、2K | 1K | 自动或设置 `layer_max_count` 为 2–30 |
+| [`seedream-5.0-pro`](/api-reference/images/seedream/seedream-5-0-pro) | 1K、1.5K、2K | 1K | 自动 |
+| [`seedream-5.0-lite`](/api-reference/images/seedream/seedream-5-0-lite) | 2K、3K、4K | 2K | 不支持 |
+| [`seedream-5.0-flash`](/api-reference/images/seedream/seedream-5-0-flash) | 1K、1.5K、2K | 1K | 自动 |
+
+四个型号均可在 `resolution` 中传 `宽x高` 指定比例，不接受 `ratio` 或 `aspect_ratio`。自定义像素范围和参考图规则见 [Seedream 图像任务概览](/api-reference/images/seedream/overview)。
 
 ### 豆包 Seedream
 
@@ -329,3 +343,5 @@ GPT Image 2.6 的静态图尺寸示例见 [Flare 页面](/api-reference/images/g
 12. [Doubao Seedream 生成图像 API](/api-reference/images/doubao-seedream/generation)
 13. [OpenAI Images 兼容概览](/api-reference/images/gpt-image-1/overview)
 14. [OpenAI Images 兼容图像编辑](/api-reference/images/gpt-image-1/edit)
+15. [Seedream 图像任务概览](/api-reference/images/seedream/overview)
+16. [Seedream 任务查询与下载](/api-reference/images/seedream/query)

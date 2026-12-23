@@ -1,0 +1,127 @@
+---
+title: Seedream 5.0 Lite 创建任务
+sidebarTitle: Seedream 5.0 Lite
+description: 用 Seedream 5.0 Lite 生成或编辑最高 4K 的图片。
+api: "POST /v1/images/tasks"
+---
+
+Lite 支持 2K、3K 和 4K，适合需要大尺寸成图的任务。指定横版或竖版时可直接传 `3840x2160` 或 `2160x3840`。
+
+## 提交请求
+
+```http
+POST /v1/images/tasks
+Authorization: Bearer YOUR_API_KEY
+Content-Type: application/json
+```
+
+<RequestExample>
+
+```bash cURL
+curl -sS -X POST https://td.geeknow.ai/v1/images/tasks \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedream-5.0-lite",
+    "prompt": "清晨雪山倒映湖面，前景一艘木船",
+    "resolution": "3840x2160"
+  }'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://td.geeknow.ai/v1/images/tasks",
+    headers={"Authorization": "Bearer YOUR_API_KEY"},
+    json={
+        "model": "seedream-5.0-lite",
+        "prompt": "清晨雪山倒映湖面，前景一艘木船",
+        "resolution": "3840x2160"
+    },
+    timeout=60,
+)
+response.raise_for_status()
+task = response.json()
+print(task["task_id"], task["status"])
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField body="model" type="string" required>
+固定传 `seedream-5.0-lite`。
+</ParamField>
+
+<ParamField body="prompt" type="string" required>
+文生图和参考图编辑都需要非空提示词。编辑时写明需要保留和修改的内容。
+</ParamField>
+
+<ParamField body="resolution" type="string" default="2K">
+可选 `2K`、`3K`、`4K`，或传 `宽x高`。总像素须为 3,686,400–16,777,216，宽和高各不超过 4096 像素。宽高比范围为 `1:16` 到 `16:1`。兼容 `size`，不能传 `ratio` 或 `aspect_ratio`。
+</ParamField>
+
+<ParamField body="reference_images" type="string[]">
+文生图时省略，编辑时传 1–14 张公网 HTTP(S) 图片 URL。参考图不单独计费。
+</ParamField>
+
+<ParamField body="n" type="integer" default="1">
+普通生成和编辑可传 1–16 的整数。
+</ParamField>
+
+## 编辑与竖版示例
+
+以下示例使用同一提交接口。请将示例中的图片 URL 换成[上传素材](/api-reference/uploads/image-upload)后取得的 `public_url`。
+
+<CodeGroup>
+
+```json 4K 参考图编辑
+{
+  "model": "seedream-5.0-lite",
+  "prompt": "保留湖边木船和雪山的轮廓，把清晨改成傍晚，水面映出粉色晚霞",
+  "reference_images": [
+    "https://example.com/lake.png"
+  ],
+  "resolution": "4K"
+}
+```
+
+```json 竖版文生图
+{
+  "model": "seedream-5.0-lite",
+  "prompt": "竖幅旅行海报，雪山下的蓝色湖面，画面上方预留文字空间",
+  "resolution": "2160x3840"
+}
+```
+
+</CodeGroup>
+
+若需要严格的 16:9 画幅，请传 `3840x2160` 等明确尺寸。只传 `4K` 时没有指定画幅。
+
+## 提交响应
+
+<ResponseExample>
+
+```json 202 - 已受理
+{
+  "id": "task_50lite_example",
+  "task_id": "task_50lite_example",
+  "object": "image.generation.task",
+  "model": "seedream-5.0-lite",
+  "status": "queued",
+  "progress": 0,
+  "error": null
+}
+```
+
+</ResponseExample>
+
+- HTTP `202` 表示任务已受理。保存 `task_id`，通过 [`GET /v1/images/tasks/{task_id}`](./query) 查询进度和结果。
+- HTTP `200` 表示任务已结束。`status` 为 `completed` 时读取 `images[].url`，为 `failed` 时查看 `error.message`。
+
+## 常见错误
+
+`1920x1080` 只有 2,073,600 像素，低于 Lite 的下限。16:9 画幅可改用 `2560x1440`。需要拆解图层时请选择 [5.5](./seedream-5-5)、[Pro](./seedream-5-0-pro) 或 [Flash](./seedream-5-0-flash)。
+
+如果参考图无法读取，检查图片链接是否需要登录，移除本地路径和 Base64 数据。其他型号、字段别名和用量规则见 [Seedream 图像任务概览](./overview)。

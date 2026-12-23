@@ -1,0 +1,208 @@
+---
+title: Seedream 任务查询与下载
+description: 查询 Seedream 任务进度，下载多张图片，读取图层顺序和坐标。
+api: "GET /v1/images/tasks/{task_id}"
+---
+
+使用 [Seedream 创建接口](./overview) 返回的 `task_id` 查询任务。HTTP `200` 表示本次请求成功，任务是否完成要看 `status`。
+
+## 查询请求
+
+```http
+GET /v1/images/tasks/{task_id}
+Authorization: Bearer YOUR_API_KEY
+```
+
+<ParamField path="task_id" type="string" required>
+创建响应中的 `task_id` 与 `id` 相同。请用实际值替换示例中的 `task_55_example`。
+</ParamField>
+
+<RequestExample>
+
+```bash cURL
+curl -sS -H "Authorization: Bearer YOUR_API_KEY" \
+  https://td.geeknow.ai/v1/images/tasks/task_55_example
+```
+
+```python Python
+import requests
+
+task_id = "task_55_example"
+response = requests.get(
+    f"https://td.geeknow.ai/v1/images/tasks/{task_id}",
+    headers={"Authorization": "Bearer YOUR_API_KEY"},
+    timeout=30,
+)
+response.raise_for_status()
+print(response.json())
+```
+
+</RequestExample>
+
+## 状态与响应
+
+| `status` | 含义 | 下一步 |
+| --- | --- | --- |
+| `queued` | 已受理，正在排队 | 保存 ID，等待 2–5 秒再查询 |
+| `processing` | 正在处理 | 继续查询，`progress` 是 0–100 的数值 |
+| `completed` | 任务成功 | 停止轮询，读取 `images` |
+| `failed` | 任务失败 | 停止轮询，查看 `error.message` |
+
+<ResponseExample>
+
+```json 200 - 已完成
+{
+  "id": "task_55_example",
+  "task_id": "task_55_example",
+  "object": "image",
+  "model": "seedream-5.5",
+  "status": "completed",
+  "progress": 100,
+  "error": null,
+  "images": [
+    {
+      "url": "https://example.com/poster.png",
+      "size": "1080x1920"
+    }
+  ],
+  "data": [
+    {
+      "url": "https://example.com/poster.png",
+      "size": "1080x1920"
+    }
+  ],
+  "urls": ["https://example.com/poster.png"]
+}
+```
+
+```json 200 - 处理中
+{
+  "id": "task_55_example",
+  "task_id": "task_55_example",
+  "object": "image.generation.task",
+  "model": "seedream-5.5",
+  "status": "processing",
+  "progress": 45,
+  "error": null
+}
+```
+
+```json 200 - 失败
+{
+  "id": "task_55_example",
+  "task_id": "task_55_example",
+  "object": "image.generation.task",
+  "model": "seedream-5.5",
+  "status": "failed",
+  "progress": 0,
+  "error": { "message": "Seedream 未返回成品图片" }
+}
+```
+
+</ResponseExample>
+
+## 读取图片和图层
+
+成功时 `images` 和 `data` 包含相同的图片对象，`urls` 仅保留链接。**只遍历一个数组**，避免重复下载。下列示例仅展示拆解结果中的 `images` 字段，地址均为占位符。
+
+```json
+{
+  "images": [
+    {
+      "url": "https://example.com/background.png",
+      "size": "1024x1024",
+      "layer": { "background": "opaque", "z_index": 0 }
+    },
+    {
+      "url": "https://example.com/bottle.png",
+      "size": "512x768",
+      "layer": {
+        "background": "transparent",
+        "z_index": 1,
+        "name": "玻璃瓶",
+        "bounding_box": {
+          "absolute": [256, 128, 768, 896],
+          "normalized": [250, 125, 750, 875]
+        }
+      }
+    }
+  ]
+}
+```
+
+| 字段 | 读取方式 |
+| --- | --- |
+| `images[].url` | 图片直链。多图生成和图层拆解都可能返回多条 |
+| `images[].size` | 可选，当前图片或图层文件的像素尺寸，格式为 `宽x高` |
+| `images[].layer` | 可选，图层元数据。普通图片通常没有此字段 |
+| `layer.z_index` | 按数值从小到大叠放，0 为底层 |
+| `layer.background` | `opaque` 表示不透明背景，`transparent` 表示透明前景 |
+| `layer.name`、`layer.description` | 可选的主体名称和补充说明 |
+| `layer.bounding_box.absolute` | 原画布上的像素坐标 `[x1, y1, x2, y2]` |
+| `layer.bounding_box.normalized` | 同一边界框的归一化坐标，范围 0–1000 |
+
+图层的文件尺寸和它在画布上占用的区域可能不同。若返回了 `absolute`，将图层缩放到 `(x2 - x1) × (y2 - y1)`，再放到画布的 `(x1, y1)`。上例中玻璃瓶左上角在 `(256, 128)`，显示区域为 `512 × 768`。缺少坐标时仍可逐层保存原图。
+
+## Python 提交、轮询和下载
+
+以下示例使用 `requests`，同时处理提交时直接完成和异步排队两种情况。请替换 `YOUR_API_KEY`。示例将图片保存在以任务 ID 命名的目录中，并保存完整的 `task.json`，便于后续读取图层信息。
+
+```python
+import json
+import time
+from pathlib import Path
+
+import requests
+
+endpoint = "https://td.geeknow.ai/v1/images/tasks"
+headers = {"Authorization": "Bearer YOUR_API_KEY"}
+payload = {
+    "model": "seedream-5.5",
+    "prompt": "橙子汽水海报，深蓝底，瓶子上方留白",
+    "resolution": "1080x1920",
+}
+
+response = requests.post(endpoint, headers=headers, json=payload, timeout=60)
+response.raise_for_status()
+task = response.json()
+task_id = task["task_id"]
+print("任务 ID", task_id)
+
+deadline = time.monotonic() + 300
+while task["status"] in ("queued", "processing"):
+    if time.monotonic() + 3 >= deadline:
+        raise TimeoutError(f"请用原任务 ID 继续查询 {task_id}")
+    time.sleep(3)
+    response = requests.get(f"{endpoint}/{task_id}", headers=headers, timeout=30)
+    response.raise_for_status()
+    task = response.json()
+
+if task["status"] == "failed":
+    raise RuntimeError(task["error"]["message"])
+if task["status"] != "completed":
+    raise RuntimeError(f"未知任务状态 {task['status']}")
+
+folder = Path(task_id)
+folder.mkdir(exist_ok=True)
+(folder / "task.json").write_text(
+    json.dumps(task, ensure_ascii=False, indent=2), encoding="utf-8"
+)
+extensions = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}
+for index, image in enumerate(task["images"], 1):
+    result = requests.get(image["url"], timeout=60)
+    result.raise_for_status()
+    mime = result.headers.get("Content-Type", "").split(";")[0]
+    path = folder / f"image-{index}{extensions.get(mime, '.bin')}"
+    path.write_bytes(result.content)
+    print(path)
+```
+
+<Warning>
+图片链接可能过期，请及时保存。仅提交和查询时携带 Geeknow API Key。下载 `images[].url` 指向的图片时不要附带该密钥。
+</Warning>
+
+## 常见问题
+
+- **提交后没有 `images`**。先检查 `status`。排队和处理中的响应只包含任务信息，完成后再获取结果。
+- **查询超时或下载中断**。保留原任务 ID 继续查询或重试下载，避免重复提交。
+- **只收到 `data[].url`，没有图层信息**。确认创建路径为 `POST /v1/images/tasks`，并在支持拆解的型号上启用 `provider_options.layer`。[OpenAI 兼容入口](./overview)只返回图片 URL。

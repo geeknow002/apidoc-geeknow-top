@@ -130,6 +130,18 @@
             ]
           },
           {
+            "group": "Seedream 图像任务",
+            "expanded": true,
+            "pages": [
+              "api-reference/images/seedream/overview",
+              "api-reference/images/seedream/seedream-5-5",
+              "api-reference/images/seedream/seedream-5-0-pro",
+              "api-reference/images/seedream/seedream-5-0-lite",
+              "api-reference/images/seedream/seedream-5-0-flash",
+              "api-reference/images/seedream/query"
+            ]
+          },
+          {
             "group": "Doubao Seedream",
             "expanded": true,
             "pages": [

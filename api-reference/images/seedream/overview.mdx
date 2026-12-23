@@ -1,0 +1,77 @@
+---
+title: Seedream 图像任务概览
+description: 对比 Seedream 5.5、5.0 Pro、Lite 和 Flash 的尺寸、参考图和图层拆解能力。
+---
+
+四个型号都能文生图，也能用 1–14 张参考图编辑图片。需要**限制图层数量**时选 **5.5**，需要 **3K 或 4K** 时选 **5.0 Lite**。点击下表中的型号查看创建示例。
+
+## 选择模型
+
+| 型号与请求示例 | 分辨率档位 | 图层拆解 | 参考图计费 |
+| --- | --- | --- | --- |
+| [`seedream-5.5`](./seedream-5-5) | 1K、1.5K、2K | 自动或指定上限 2–30 层 | 从第 1 张起 |
+| [`seedream-5.0-pro`](./seedream-5-0-pro) | 1K、1.5K、2K | 自动决定层数 | 从第 2 张起 |
+| [`seedream-5.0-lite`](./seedream-5-0-lite) | 2K、3K、4K | 不支持 | 不计费 |
+| [`seedream-5.0-flash`](./seedream-5-0-flash) | 1K、1.5K、2K | 自动决定层数 | 不计费 |
+
+<Note>
+如果使用的是 `doubao-seedream-5-0-260128` 等带日期的模型，请查看 [Doubao Seedream 生成图像 API](/api-reference/images/doubao-seedream/generation)。两个系列的参考图格式和异步查询路径不同。
+</Note>
+
+## 从提交到下载
+
+请求地址为 `https://td.geeknow.ai`。提交和查询均需携带 `Authorization: Bearer YOUR_API_KEY`。提交时使用 `Content-Type: application/json`。
+
+1. 调用 `POST /v1/images/tasks`。只传 `model` 和 `prompt` 即可生成一张图片。编辑图片时加上 `reference_images`。
+2. 保存响应中的 `task_id`。若 `status` 为 `queued` 或 `processing`，每隔 2–5 秒调用 [`GET /v1/images/tasks/{task_id}`](./query) 查询任务。设置等待上限，超时后可用原 ID 继续查询。
+3. 提交或查询返回 `completed` 时，逐个保存 `images[].url`。返回 `failed` 时停止轮询，查看 `error.message`。
+
+```bash 提交一张横版图片
+curl -sS -X POST https://td.geeknow.ai/v1/images/tasks \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedream-5.5",
+    "prompt": "清晨的山间茶园，薄雾沿山谷散开，横版风景摄影",
+    "resolution": "1920x1080"
+  }'
+```
+
+## 按画幅指定尺寸
+
+`resolution` 可填档位或 `宽x高`。省略或传 `auto` 时，Lite 默认 `2K`，其余三个型号默认 `1K`。指定比例时直接填像素尺寸，传 `ratio` 或 `aspect_ratio` 会报错。
+
+| 画幅 | 5.5、Pro、Flash 示例 | Lite 示例 |
+| --- | --- | --- |
+| 1:1 方图 | `1024x1024` | `4096x4096` |
+| 16:9 横图 | `1920x1080` | `3840x2160` |
+| 9:16 竖图 | `1080x1920` | `2160x3840` |
+
+自定义尺寸的宽高比须在 `1:16` 到 `16:1` 之间。5.5、Pro 和 Flash 的总像素范围为 921,600–4,624,220。Lite 的总像素范围为 3,686,400–16,777,216，宽和高各不超过 4096 像素。例如 `1920x1080` 低于 Lite 的下限，同样的画幅可改用 `2560x1440`。
+
+## 参考图与兼容字段
+
+- 推荐用 `reference_images` 数组，单张图也可传 URL 字符串。图片须能通过公网 HTTP(S) 直接读取。[本地图片先上传](/api-reference/uploads/image-upload)，再使用 `public_url`。不接受文件、Base64 或 Data URI。
+- 兼容字段按 `reference_images`、`image`、`images`、`image_urls`、`image[]` 的顺序读取，取第一个非 `null` 的字段，多个数组不会合并。
+- `size` 是 `resolution` 的别名，优先读取 `resolution`。图层参数优先读取 `provider_options` 内的字段，也兼容同名顶层字段。
+- 推荐发送 JSON。无文件的表单也可传普通生图字段和参考图 URL，图层拆解请使用 JSON。
+
+## OpenAI 兼容调用
+
+需要任务 ID、进度、图片尺寸或图层坐标时，使用上面的任务接口。只需要图片链接时，可用 `POST /v1/images/generations` 生成图片，或用 `POST /v1/images/edits` 编辑图片。编辑入口必须提供参考图 URL。
+
+兼容入口会等待生成结束，成功后直接读取 `data[].url`，无需轮询。示例中的 `example.com` 地址仅展示响应格式。
+
+```json
+{
+  "data": [
+    { "url": "https://example.com/tea-garden.png" }
+  ]
+}
+```
+
+## 用量计算
+
+文生图和参考图编辑的 `n` 为 1–16，默认 1。拆图层时 `n` 固定为 1，每个输出图层单独计数。指定 `layer_max_count` 时按上限预估，未指定时按 8 层预估，实际层数由结果决定。
+
+任务完成后按返回的图片或图层逐张计算。5.5 和 Pro 超过 2,601,123 像素计入高分辨率档，Lite 超过 6,500,000 像素计入高分辨率档，Flash 各档统一计算。没有返回尺寸时按请求档位判断。参考图按上表单独计数，具体单价以账户适用的模型定价为准。

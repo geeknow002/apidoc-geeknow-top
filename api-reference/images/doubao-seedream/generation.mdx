@@ -6,6 +6,10 @@ api: "POST /v1/images/generations"
 
 # Doubao Seedream 生成图像 API
 
+<Note>
+使用 `seedream-5.5`、`seedream-5.0-pro`、`seedream-5.0-lite` 或 `seedream-5.0-flash` 时，请查看 [Seedream 图像任务](/api-reference/images/seedream/overview)。这些型号通过 `/v1/images/tasks` 提交异步任务，参考图需提供公网 URL。
+</Note>
+
 Doubao Seedream 系列通过统一图像生成入口发起请求，适合文生图，也支持通过 `image` 数组传参考图做图生图。
 
 - 统一入口为 `POST /v1/images/generations`。

@@ -1,0 +1,137 @@
+---
+title: Seedream 5.0 Flash 创建任务
+sidebarTitle: Seedream 5.0 Flash
+description: 用 Seedream 5.0 Flash 批量生图、编辑图片或自动拆解图层。
+api: "POST /v1/images/tasks"
+---
+
+用 `n` 指定一次生成的图片张数。下面的请求生成两张方形插画。切换到图层拆解时，`n` 只能为 1，层数由模型决定。
+
+## 提交请求
+
+```http
+POST /v1/images/tasks
+Authorization: Bearer YOUR_API_KEY
+Content-Type: application/json
+```
+
+<RequestExample>
+
+```bash cURL
+curl -sS -X POST https://td.geeknow.ai/v1/images/tasks \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedream-5.0-flash",
+    "prompt": "水彩插画，橘猫趴在书店窗台上",
+    "resolution": "1024x1024",
+    "n": 2
+  }'
+```
+
+```python Python
+import requests
+
+response = requests.post(
+    "https://td.geeknow.ai/v1/images/tasks",
+    headers={"Authorization": "Bearer YOUR_API_KEY"},
+    json={
+        "model": "seedream-5.0-flash",
+        "prompt": "水彩插画，橘猫趴在书店窗台上",
+        "resolution": "1024x1024",
+        "n": 2
+    },
+    timeout=60,
+)
+response.raise_for_status()
+task = response.json()
+print(task["task_id"], task["status"])
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField body="model" type="string" required>
+固定传 `seedream-5.0-flash`。
+</ParamField>
+
+<ParamField body="prompt" type="string">
+文生图和参考图编辑都需要非空提示词。拆解图层时可省略，也可以描述需要单独拆出的对象。
+</ParamField>
+
+<ParamField body="resolution" type="string" default="1K">
+可选 `1K`、`1.5K`、`2K`，或传 `宽x高`。总像素须为 921,600–4,624,220。宽高比范围为 `1:16` 到 `16:1`。兼容 `size`，不能传 `ratio` 或 `aspect_ratio`。
+</ParamField>
+
+<ParamField body="reference_images" type="string[]">
+文生图时省略，编辑时传 1–14 张公网 HTTP(S) 图片 URL。拆解时必须恰好 1 张。参考图不单独计费。
+</ParamField>
+
+<ParamField body="n" type="integer" default="1">
+普通生成和编辑可传 1–16 的整数。拆解时省略或传 `1`。
+</ParamField>
+
+<ParamField body="provider_options" type="object">
+传 `{"layer": true}` 开启拆解，默认关闭。`layer` 必须是布尔值。层数自动决定，不支持 `layer_max_count`。
+</ParamField>
+
+## 编辑与图层拆解示例
+
+以下示例使用同一提交接口。请将示例中的图片 URL 换成[上传素材](/api-reference/uploads/image-upload)后取得的 `public_url`。
+
+<CodeGroup>
+
+```json 参考图编辑
+{
+  "model": "seedream-5.0-flash",
+  "prompt": "保留猫的姿势和花纹，把窗外改成飘雪的夜晚",
+  "reference_images": [
+    "https://example.com/cat.png"
+  ],
+  "resolution": "1.5K"
+}
+```
+
+```json 自动拆层
+{
+  "model": "seedream-5.0-flash",
+  "reference_images": [
+    "https://example.com/cat.png"
+  ],
+  "provider_options": {
+    "layer": true
+  }
+}
+```
+
+</CodeGroup>
+
+批量生成后请遍历 `images` 保存每张图片。Flash 的 1K、1.5K 和 2K 输出使用同一计费档位。
+
+## 提交响应
+
+<ResponseExample>
+
+```json 202 - 已受理
+{
+  "id": "task_50flash_example",
+  "task_id": "task_50flash_example",
+  "object": "image.generation.task",
+  "model": "seedream-5.0-flash",
+  "status": "queued",
+  "progress": 0,
+  "error": null
+}
+```
+
+</ResponseExample>
+
+- HTTP `202` 表示任务已受理。保存 `task_id`，通过 [`GET /v1/images/tasks/{task_id}`](./query) 查询进度和结果。
+- HTTP `200` 表示任务已结束。`status` 为 `completed` 时读取 `images[].url`，为 `failed` 时查看 `error.message`。
+
+## 常见错误
+
+拆解图层时请移除 `layer_max_count`，并确认只传了 1 张参考图。如需设置图层上限，使用 [Seedream 5.5](./seedream-5-5)。
+
+如果参考图无法读取，检查图片链接是否需要登录，移除本地路径和 Base64 数据。其他型号、字段别名和用量规则见 [Seedream 图像任务概览](./overview)。
