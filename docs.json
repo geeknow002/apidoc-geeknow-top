@@ -214,7 +214,12 @@
             "group": "manxue MAI",
             "expanded": true,
             "pages": [
-              "api-reference/videos/manxue-mai/generation"
+              "api-reference/videos/manxue-mai/overview",
+              "api-reference/videos/manxue-mai/generation",
+              "api-reference/videos/manxue-mai/mai-2-6",
+              "api-reference/videos/manxue-mai/mai-2-5",
+              "api-reference/videos/manxue-mai/mai-2-0",
+              "api-reference/videos/manxue-mai/query"
             ]
           },
           {

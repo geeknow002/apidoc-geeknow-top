@@ -1,0 +1,227 @@
+---
+title: manxue MAI 2.5 标准版与 Flash
+sidebarTitle: 2.5 标准版与 Flash
+description: 用 2.5 标准版与 Flash 创建 4–30 秒视频，按是否传入参考视频选择素材数量，了解标准版的编辑、延长和样片参数。
+api: "POST /v1/videos"
+---
+
+标准版支持 480p 至 4K 输出、视频编辑、延长和 480p 样片。Flash 支持 480p、720p，可用视频引导生成。
+
+| 分辨率 | 标准版 `model` | Flash `model` |
+| --- | --- | --- |
+| 480p | `manxue-2.5-mai-480p` | `manxue-2.5-mai-flash-480p` |
+| 720p | `manxue-2.5-mai-720p` | `manxue-2.5-mai-flash-720p` |
+| 1080p | `manxue-2.5-mai-1080p` | 不支持 |
+| 4K | `manxue-2.5-mai-4k` | 不支持 |
+
+两款型号都支持 4–30 秒。携带参考视频时也请指定整数秒数，省略时默认 5 秒。
+
+## 文生视频
+
+使用 `POST https://td.geeknow.ai/v1/videos` 创建任务。将 `YOUR_API_KEY` 换成自己的密钥。下方各场景的 JSON 均可直接替换 cURL 中的请求体，请先把 `example.com` 素材地址换成可公开下载的直链。
+
+<RequestExample>
+
+```bash cURL
+curl -sS -X POST https://td.geeknow.ai/v1/videos \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "manxue-2.5-mai-720p",
+    "prompt": "木桌上的航海图缓缓展开，一艘纸船沿着蓝色航线移动，镜头从正上方俯拍。",
+    "duration": 4,
+    "ratio": "16:9"
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 已受理
+{
+  "id": "task_mai_25",
+  "task_id": "task_mai_25",
+  "object": "video",
+  "model": "manxue-2.5-mai-720p",
+  "status": "queued",
+  "progress": 0
+}
+```
+
+</ResponseExample>
+
+创建成功后保存 `id`，用相同密钥请求 `GET /v1/videos/{task_id}`。等 `status` 变为 `completed` 后下载 `video_url`。参见 [任务查询与下载](./query) 和 [通用请求参数](./generation)。
+
+## 图片与视频参考
+
+按图片、视频和音频分别从 1 开始编号，在提示词中使用 `@图1`、`@视频1`、`@音频1` 指代。Flash 加入首段参考视频后，图片上限从 30 张降为 10 张，音频上限从 10 段降为 5 段。
+
+| 版本 | 参考图片 | 参考视频 | 参考音频 |
+| --- | --- | --- | --- |
+| 标准版 | 30 张 | 10 段 | 10 段 |
+| Flash，无参考视频 | 30 张 | 0 段 | 10 段 |
+| Flash，有参考视频 | 10 张 | 5 段 | 5 段 |
+
+<CodeGroup>
+
+```json Flash 视频参考
+{
+  "model": "manxue-2.5-mai-flash-720p",
+  "prompt": "使用@图1中的纸船，跟随@视频1中的波浪起伏，按@音频1的节奏切换远近景。",
+  "referenceImages": ["https://example.com/boat.png"],
+  "referenceVideos": ["https://example.com/waves.mp4"],
+  "referenceAudios": ["https://example.com/piano.mp3"],
+  "duration": 6,
+  "ratio": "16:9",
+  "generate_audio": true
+}
+```
+
+```json 标准版多图参考
+{
+  "model": "manxue-2.5-mai-1080p",
+  "omni_reference_task_type": "reference",
+  "prompt": "让@图1中的蓝色纸船穿过@图2中的石桥，镜头沿水面向前推进。",
+  "referenceImages": ["https://example.com/boat.png", "https://example.com/bridge.jpg"],
+  "duration": 8,
+  "ratio": "16:9"
+}
+```
+
+</CodeGroup>
+
+<Warning>
+使用 2.5 Flash 时省略 `omni_reference_task_type`，包括 `auto` 和 `reference`。直接提交 `referenceVideos` 就能提供视频参考。要显式编辑或延长原片，请选 2.5 标准版或 [2.6 系列](./mai-2-6)。
+</Warning>
+
+## 首帧与首尾帧
+
+`first_frame` 和 `last_frame` 各传一张图片的 URL。只用首帧时删除 `last_frame`。两者都不能与 `referenceImages` 混用。
+
+```json
+{
+  "model": "manxue-2.5-mai-flash-480p",
+  "prompt": "镜头沿石桥逐渐下移，最后停在水面上的纸船旁。",
+  "first_frame": "https://example.com/bridge.jpg",
+  "last_frame": "https://example.com/boat.jpg",
+  "duration": 5,
+  "ratio": "9:16"
+}
+```
+
+## 标准版编辑与延长
+
+标准版的 `omni_reference_task_type` 默认为 `auto`，也可选择 `reference`、`edit` 或 `extend`。编辑和延长都需要至少一段参考视频。建议使用与原片相同的画幅。
+
+<CodeGroup>
+
+```json 编辑原视频
+{
+  "model": "manxue-2.5-mai-1080p",
+  "omni_reference_task_type": "edit",
+  "prompt": "保持@视频1的镜头和纸船航线，把岸边的柳树换成红枫。",
+  "referenceVideos": ["https://example.com/river.mp4"],
+  "duration": 6,
+  "ratio": "16:9"
+}
+```
+
+```json 延长视频
+{
+  "model": "manxue-2.5-mai-720p",
+  "omni_reference_task_type": "extend",
+  "prompt": "接着@视频1的最后一个镜头，纸船驶出桥洞，进入阳光照亮的河面。",
+  "referenceVideos": ["https://example.com/river.mp4"],
+  "duration": 5,
+  "ratio": "16:9"
+}
+```
+
+</CodeGroup>
+
+## 标准版样片与尾帧
+
+使用 `manxue-2.5-mai-480p` 并传 `draft: true` 可先查看构图与动作。需要高清成片时，更换为目标分辨率的型号，移除 `draft` 后重新创建任务。本站不接受 `draft_task_id` 或 `draft_task` 升级请求。
+
+```json
+{
+  "model": "manxue-2.5-mai-480p",
+  "prompt": "一艘纸船穿过桥洞，镜头由俯拍转为平视。",
+  "draft": true,
+  "duration": 4,
+  "ratio": "16:9"
+}
+```
+
+标准版普通任务还可设置 `return_last_frame: true` 请求尾帧图，完成后查看 `last_frame_url`。更多画面控制参数见下表。
+
+| 字段 | 类型 | 用途 |
+| --- | --- | --- |
+| `seed` | integer | 指定随机种子，便于比较不同提示词的效果 |
+| `camera_fixed` | boolean | 指定是否固定镜头 |
+| `watermark` | boolean | 指定是否添加水印 |
+
+## 请求参数
+
+<ParamField body="model" type="string" required>
+从上表选一个完整型号，如 `manxue-2.5-mai-720p`。分辨率以型号后缀为准。
+</ParamField>
+
+<ParamField body="prompt" type="string">
+描述主体、动作和镜头。需要非空提示词，也可改用 `content` 的文字项。
+</ParamField>
+
+<ParamField body="duration" type="integer" default="5">
+输出时长为 4–30 秒。带参考视频也不能传 `-1`。
+</ParamField>
+
+<ParamField body="ratio" type="string">
+可选 `16:9`、`9:16`、`1:1`、`4:3`、`3:4`、`21:9`。使用首帧时必填。
+</ParamField>
+
+<ParamField body="omni_reference_task_type" type="string">
+仅标准版支持 `auto`、`reference`、`edit` 和 `extend`。Flash 请省略。
+</ParamField>
+
+<ParamField body="generate_audio" type="boolean">
+控制成片是否生成声音，使用 JSON 布尔值。
+</ParamField>
+
+<ParamField body="content" type="array<object>">
+用对象数组组织文字和素材，`role` 标记素材用途。也可用下方顶层字段，避免重复提交。
+</ParamField>
+
+<ParamField body="first_frame" type="string">
+首帧图片 URL，限一张。须同时指定 `ratio`，不能与参考图片混传。
+</ParamField>
+
+<ParamField body="last_frame" type="string">
+尾帧图片 URL，限一张。必须搭配 `first_frame`。
+</ParamField>
+
+<ParamField body="referenceImages" type="array<string>">
+参考图片 URL 数组。标准版最多 30 张。Flash 不带视频时最多 30 张，带视频时最多 10 张。
+</ParamField>
+
+<ParamField body="referenceVideos" type="array<string>">
+参考视频 URL 数组。标准版最多 10 段，Flash 最多 5 段。
+</ParamField>
+
+<ParamField body="referenceAudios" type="array<string>">
+参考音频 URL 数组。标准版最多 10 段。Flash 不带视频时最多 10 段，带视频时最多 5 段。
+</ParamField>
+
+<ParamField body="draft" type="boolean">
+仅标准版 480p 可设为 `true` 生成样片。
+</ParamField>
+
+<ParamField body="return_last_frame" type="boolean">
+标准版设为 `true` 可请求返回尾帧图。
+</ParamField>
+
+## 常见问题
+
+- **Flash 加入视频后报素材超限**。同时检查图片和音频数量，避免把相同素材同时放进 `content` 与顶层字段。
+- **首尾帧请求失败**。补齐首帧与固定 `ratio`，移除参考图片。请将布尔参数写为 `true` 或 `false`，不要加引号。
+- **成片如何用于下一镜头**。如[查询结果](./query)含 `last_frame_url`，可以将该 URL 用作下一次创建的 `first_frame`。

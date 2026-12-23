@@ -14,6 +14,9 @@ description: 汇总按模型系列划分的视频接口文档。
   <Card title="manxue 系列" icon="sparkles" href="/api-reference/videos/manxue/overview">
     按 AC、TT、21、AP、MAI、SNU 分组，集中对照图片、视频、音频与首尾帧的请求格式。
   </Card>
+  <Card title="manxue MAI" icon="clapperboard" href="/api-reference/videos/manxue-mai/overview">
+    对照 2.6、2.5、2.0 的 19 个型号，查看多素材参考、视频编辑、续写和成片下载示例。
+  </Card>
   <Card title="MAGI-2" icon="sparkles" href="/api-reference/videos/magi-2/overview">
     `magi-2`，使用 `parts[]` 提交文生视频和图片、视频、音频参考；4–30 秒，固定 `1080p`，支持音频开关。
   </Card>
@@ -62,7 +65,8 @@ description: 汇总按模型系列划分的视频接口文档。
 
 | 模型系列 | 页面 | 说明 |
 | --- | --- | --- |
-| manxue AC / TT / 21 / AP / MAI / SNU | [概览](/api-reference/videos/manxue/overview) | 按渠道分组；对照媒体数组、时长、画幅与专用首尾帧字段 |
+| manxue AC / TT / 21 / AP / MAI / SNU | [概览](/api-reference/videos/manxue/overview) | 对照各组的媒体数组、时长、画幅与首尾帧字段 |
+| manxue MAI | [选型](/api-reference/videos/manxue-mai/overview) · [创建](/api-reference/videos/manxue-mai/generation) · [查询](/api-reference/videos/manxue-mai/query) | [2.6](/api-reference/videos/manxue-mai/mai-2-6) 和 [2.5](/api-reference/videos/manxue-mai/mai-2-5) 最长 30 秒，[2.0](/api-reference/videos/manxue-mai/mai-2-0) 最长 15 秒 |
 | MAGI-2 | [概览](/api-reference/videos/magi-2/overview) | JSON `prompt` + `parts[]` 请求；`duration` 为 4–30 秒，固定 `1080p`；最多 10 图、5 视频、5 音频 |
 | muse-video 系列 | [概览](/api-reference/videos/muse/overview) | [muse-video-2.0](/api-reference/videos/muse/muse-video-2-0) 用 `seconds` 指定 4–60 秒，默认 4 秒。[muse-video](/api-reference/videos/muse/generation) 同时传 `duration` 和 `seconds`，可选 10、15、30 秒 |
 | MiniMax H3 | [概览](/api-reference/videos/minimax-h3/overview) | JSON `content[]` 请求；模型固定为 `MiniMax-H3`，输出 `768P`，支持文生、关键帧、参考图片、参考视频和参考音频 |

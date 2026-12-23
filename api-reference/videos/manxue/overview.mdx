@@ -5,9 +5,9 @@ description: 按 AC、TT、21、AP、MAI、SNU 六组整理 manxue 视频请求�
 
 # manxue 系列
 
-manxue 按模型名中的渠道后缀分为 **AC、TT、21、AP、MAI、SNU** 六组。同一组内的 2.0、2.5 型号复用请求结构，具体时长、清晰度和素材数量按型号区分。
+manxue 视频模型分为 **AC、TT、21、AP、MAI、SNU** 六组。使用 [MAI 系列](/api-reference/videos/manxue-mai/overview) 时，根据 2.6、2.5 或 2.0 的版本和分辨率选择完整型号。
 
-本组文档依据提供的视频插件 `main.py` 与 `index.html` 整理，描述插件实际提交的 JSON。代码校验与界面声明存在差异的项目会单独注明；未经过服务端实测的边界不作为已验证能力。
+创建请求使用 JSON。各组的素材字段、时长范围及首尾帧写法有差异，请以对应型号的创建页为准。
 
 ## 请求格式对照
 
@@ -25,23 +25,23 @@ manxue 按模型名中的渠道后缀分为 **AC、TT、21、AP、MAI、SNU** �
 | 输出音频开关 | 插件不提交 | `generate_audio`，布尔值 | 插件固定提交 `generate_audio: true` | 插件不提交 |
 | 其他字段 | — | — | 可选 `elements` 主体素材 | 插件固定提交 `count: 1` |
 
-新增 MAI、SNU 都使用公共 `/v1/videos` 路由，但请求字段不同：
+MAI 和 SNU 共用 `/v1/videos`，各自的请求参数如下。
 
-| 项目 | MAI | SNU |
+| 项目 | [MAI](/api-reference/videos/manxue-mai/overview) | SNU |
 | --- | --- | --- |
 | 创建任务 | `POST /v1/videos` | `POST /v1/videos` |
-| 提示词 | `prompt` | `prompt` |
-| 时长 | `duration`，正整数，插件默认 5 秒 | `seconds`，字符串，插件默认 `"15"`；支持的型号可传 `"-1"` 自动时长 |
-| 画幅比例 | `ratio`，六种固定比例 | `aspect_ratio`，支持 `adaptive` 等比例；首帧时自动改为 `adaptive` |
-| 清晰度 | `resolution`：`480p` / `720p` / `1080p` / `4k` | `resolution`：`480p` / `720p` / `1080p` |
-| 参考图片 | `referenceImages: string[]`，最多 30 张 | `reference_images: string[]`，上限由型号服务端校验 |
-| 参考视频 | `referenceVideos: string[]`，最多 10 段 | `reference_videos: string[]`，上限由型号服务端校验 |
-| 参考音频 | `referenceAudios: string[]`，最多 10 段 | `reference_audios: string[]`，上限由型号服务端校验 |
-| 首帧 / 首尾帧 | 独立 `first_frame` / `last_frame`；不能与参考图片混传 | 独立 `first_frame` / `last_frame`；不能与任何参考素材混传 |
-| 输出音频开关 | `generate_audio`，布尔值 | `generate_audio`，布尔值 |
-| 查询任务 | `GET /v1/videos/{task_id}` | `GET /v1/videos/{task_id}` |
+| 提示词 | `prompt` 或 `content` 中的文本 | `prompt` |
+| 时长 | `duration` 整数，默认 5 秒。仅 2.6 带参考视频且未延长时可传 `-1` | `seconds` 字符串，默认 `"15"`，部分型号支持 `"-1"` |
+| 画幅比例 | `ratio`，六种固定比例 | `aspect_ratio`，首帧时自动改为 `adaptive` |
+| 清晰度 | 由 `model` 后缀指定，按型号选择 | `resolution` 取 `480p` / `720p` / `1080p` |
+| 参考图片 | `referenceImages: string[]` | `reference_images: string[]` |
+| 参考视频 | `referenceVideos: string[]` | `reference_videos: string[]` |
+| 参考音频 | `referenceAudios: string[]` | `reference_audios: string[]` |
+| 首帧 / 首尾帧 | `first_frame` / `last_frame`，或 `content` 的角色标记 | 独立 `first_frame` / `last_frame`，不能与任何参考素材混传 |
+| 输出音频开关 | 2.0、2.5 可传 `generate_audio` | `generate_audio`，布尔值 |
+| 查询任务 | [`GET /v1/videos/{task_id}`](/api-reference/videos/manxue-mai/query) | `GET /v1/videos/{task_id}` |
 
-以上素材数组的元素是字符串，不是 `{"url": "..."}` 对象，也不使用 `content[]` 或 `role`。`generate_audio` 控制输出是否生成声音，与传入参考音频是两个不同参数。
+表中顶层参考数组的元素是 URL 字符串。MAI 还支持 [`content[]` 对象数组](/api-reference/videos/manxue-mai/generation)，使用 `role` 区分首帧、尾帧和参考素材。每份素材只提交一次。
 
 ## 分组文档
 
@@ -58,8 +58,8 @@ manxue 按模型名中的渠道后缀分为 **AC、TT、21、AP、MAI、SNU** �
   <Card title="manxue AP" icon="sparkles" href="/api-reference/videos/manxue-ap/generation">
     使用 reference_* 素材数组、独立首尾帧和专用任务接口。
   </Card>
-  <Card title="manxue MAI" icon="sparkles" href="/api-reference/videos/manxue-mai/generation">
-    使用驼峰 referenceImages / referenceVideos / referenceAudios，支持独立首尾帧和输出音频开关。
+  <Card title="manxue MAI" icon="sparkles" href="/api-reference/videos/manxue-mai/overview">
+    比较 2.6、2.5、2.0 的 19 个型号，查看首尾帧、多素材参考、编辑和续写示例。
   </Card>
   <Card title="manxue SNU" icon="sparkles" href="/api-reference/videos/manxue-snu/generation">
     使用 reference_* 素材数组与公共视频接口，支持自动时长和自适应首尾帧。
@@ -69,10 +69,10 @@ manxue 按模型名中的渠道后缀分为 **AC、TT、21、AP、MAI、SNU** �
 ## 公共约定
 
 - 请求域名使用 `https://td.geeknow.ai`，请求头包含 `Authorization: Bearer YOUR_API_KEY` 与 `Content-Type: application/json`。
-- `model` 使用对应渠道可用的完整名称；MAI、SNU 按系列及后缀识别，不从其他组推断型号规格；`prompt` 为非空字符串。
+- `model` 使用账号可用的完整名称。MAI 既可传 `prompt`，也可将文本写在 `content` 中。
 - 文生视频省略媒体字段；参考生视频只填写实际使用的素材数组，空数组可以省略。
 - 通用接入优先使用公网 HTTP(S) 素材直链。文件路径需要先上传，不能直接写入 API 请求。
-- AC、TT、21 的首尾帧会作为普通图片数组提交，没有独立角色标记；不能据此承诺严格的首尾帧控制。AP、MAI、SNU 使用显式首尾帧字段，混传规则见各组文档。
+- AC、TT、21 的首尾帧按顺序放入图片数组。AP、MAI、SNU 可使用专用首尾帧字段，组合要求见各组文档。
 - 型号的时长校正、素材上传和别名转换属于插件行为；直接调用 API 时应自行按文档构造请求。
 
 ## 阅读顺序

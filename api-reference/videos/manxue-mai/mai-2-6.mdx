@@ -1,0 +1,204 @@
+---
+title: manxue MAI 2.6 标准版与 Flash
+sidebarTitle: 2.6 标准版与 Flash
+description: 使用 2.6 标准版或 Flash 生成 4–30 秒视频，支持首尾帧、多素材参考、编辑和延长。
+api: "POST /v1/videos"
+---
+
+标准版与 Flash 都支持视频编辑和续写。需要 4K 输出或超过 5 段参考视频时，请选择标准版。
+
+| 分辨率 | 标准版 `model` | Flash `model` |
+| --- | --- | --- |
+| 720p | `manxue-2.6-mai-720p` | `manxue-2.6-mai-flash-720p` |
+| 1080p | `manxue-2.6-mai-1080p` | `manxue-2.6-mai-flash-1080p` |
+| 4K | `manxue-2.6-mai-4k` | 不支持 |
+
+文生视频、编辑和延长均支持 4–30 秒。参考或编辑时可用 `duration: -1` 匹配原片时长。
+
+## 文生视频
+
+使用 `POST https://td.geeknow.ai/v1/videos` 创建任务。将 `YOUR_API_KEY` 换成自己的密钥。下方各场景的 JSON 均可直接替换 cURL 中的请求体，请先把 `example.com` 素材地址换成可公开下载的直链。
+
+<RequestExample>
+
+```bash cURL
+curl -sS -X POST https://td.geeknow.ai/v1/videos \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "manxue-2.6-mai-720p",
+    "prompt": "一架纸飞机从悬崖上方滑向灯塔，镜头平稳跟随，海面反射着晨光。",
+    "duration": 4,
+    "ratio": "16:9"
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 已受理
+{
+  "id": "task_mai_26",
+  "task_id": "task_mai_26",
+  "object": "video",
+  "model": "manxue-2.6-mai-720p",
+  "status": "queued",
+  "progress": 0
+}
+```
+
+</ResponseExample>
+
+创建成功后保存 `id`，用相同密钥请求 `GET /v1/videos/{task_id}`。等 `status` 变为 `completed` 后下载 `video_url`。参见 [任务查询与下载](./query) 和 [通用请求参数](./generation)。
+
+## 首帧与首尾帧
+
+用 `first_frame` 指定起始画面，需要控制结尾时再加 `last_frame`。只传尾帧会报错。首尾帧模式下不能添加参考图片、视频或音频。
+
+<CodeGroup>
+
+```json 首帧
+{
+  "model": "manxue-2.6-mai-flash-1080p",
+  "duration": 5,
+  "ratio": "9:16",
+  "content": [
+    {"type": "text", "text": "从画面中的灯塔缓慢向上摇镜，露出云层中的纸飞机。"},
+    {"type": "image_url", "role": "first_frame", "image_url": {"url": "https://example.com/tower.jpg"}}
+  ]
+}
+```
+
+```json 首尾帧
+{
+  "model": "manxue-2.6-mai-1080p",
+  "duration": 8,
+  "ratio": "16:9",
+  "content": [
+    {"type": "text", "text": "固定机位，天空从清晨过渡到黄昏，灯塔亮起。"},
+    {"type": "image_url", "role": "first_frame", "image_url": {"url": "https://example.com/morning.jpg"}},
+    {"type": "image_url", "role": "last_frame", "image_url": {"url": "https://example.com/dusk.jpg"}}
+  ]
+}
+```
+
+</CodeGroup>
+
+## 多素材参考
+
+`omni_reference_task_type` 设为 `reference` 时至少提供一份参考素材。普通参考生成也可省略该字段。多条参考视频按出现顺序使用 `@video1`、`@video2` 指代。
+
+| 版本 | 参考图片 | 参考视频 | 参考音频 |
+| --- | --- | --- | --- |
+| 标准版，合计最多 50 份 | 最多 30 张 | 最多 10 段 | 最多 10 段 |
+| Flash，合计最多 20 份 | 最多 10 张 | 最多 5 段 | 最多 5 段 |
+
+参考视频使用 MP4 或 MOV。建议每段 2–30 秒、单个文件不超过 200 MB、帧率 24–60 fps，所有参考视频的总时长控制在 30 秒以内。
+
+```json
+{
+  "model": "manxue-2.6-mai-flash-720p",
+  "omni_reference_task_type": "reference",
+  "content": [
+    {"type": "text", "text": "保持参考图中纸飞机的颜色，沿用 @video1 的运镜，在鼓点响起时飞越灯塔。"},
+    {"type": "image_url", "role": "reference_image", "image_url": {"url": "https://example.com/plane.jpg"}},
+    {"type": "video_url", "role": "reference_video", "video_url": {"url": "https://example.com/path.mp4"}},
+    {"type": "audio_url", "role": "reference_audio", "audio_url": {"url": "https://example.com/drums.mp3"}}
+  ],
+  "duration": 6,
+  "ratio": "16:9"
+}
+```
+
+## 编辑视频并匹配时长
+
+`edit` 至少需要一段参考视频。下面的请求保留原片的运动轨迹并更换场景。将 `duration` 改成 `6` 就能明确指定输出 6 秒。
+
+```json
+{
+  "model": "manxue-2.6-mai-1080p",
+  "omni_reference_task_type": "edit",
+  "content": [
+    {"type": "text", "text": "保留 @video1 中纸飞机的轨迹和镜头运动，把海岸换成雪山。"},
+    {"type": "video_url", "role": "reference_video", "video_url": {"url": "https://example.com/flight.mp4"}}
+  ],
+  "duration": -1,
+  "ratio": "16:9"
+}
+```
+
+<Note>
+`duration: -1` 根据第一条参考视频确定输出时长，范围为 4–30 秒。提交时按 30 秒预估，获得有效成片时长后按实际时长结算。没有有效时长时会保留预估值。需要控制预算时请明确指定秒数。
+</Note>
+
+## 延长视频
+
+把原片放在第一条 `reference_video`，`ratio` 建议与原片一致。`extend` 的 `duration` 必须填新增的 4–30 秒，不能传 `-1`。
+
+```json
+{
+  "model": "manxue-2.6-mai-flash-720p",
+  "omni_reference_task_type": "extend",
+  "content": [
+    {"type": "text", "text": "从 @video1 的最后一帧继续，纸飞机绕过灯塔，向远处的帆船滑翔。"},
+    {"type": "video_url", "role": "reference_video", "video_url": {"url": "https://example.com/flight.mp4"}}
+  ],
+  "duration": 4,
+  "ratio": "16:9"
+}
+```
+
+给 8 秒原片续写 4 秒时，返回的 `video_url` 只包含新增的 4 秒，按这 4 秒计费。要得到 12 秒整片，请将原片与新增片段依次拼接。
+
+## 请求参数
+
+<ParamField body="model" type="string" required>
+从上表选一个完整型号，如 `manxue-2.6-mai-720p`。分辨率以型号后缀为准。
+</ParamField>
+
+<ParamField body="prompt" type="string">
+描述主体、动作和镜头。提供首帧或 `content` 文本时可省略。
+</ParamField>
+
+<ParamField body="duration" type="integer" default="5">
+指定 4–30 秒，或在参考与编辑模式下传 `-1` 跟随第一条视频的时长。延长时填写新增秒数。
+</ParamField>
+
+<ParamField body="ratio" type="string" default="16:9">
+可选 `16:9`、`9:16`、`1:1`、`4:3`、`3:4`、`21:9`。
+</ParamField>
+
+<ParamField body="omni_reference_task_type" type="string">
+可省略，或指定 `reference`、`edit`、`extend`。编辑和延长至少需要一条参考视频。
+</ParamField>
+
+<ParamField body="content" type="array<object>">
+用对象数组组织文字和素材，`role` 标记素材用途。也可用下方顶层字段，避免重复提交。
+</ParamField>
+
+<ParamField body="first_frame" type="string">
+首帧图片 URL，限一张。不能和任何参考素材混传。
+</ParamField>
+
+<ParamField body="last_frame" type="string">
+尾帧图片 URL，限一张。必须搭配 `first_frame`。
+</ParamField>
+
+<ParamField body="referenceImages" type="array<string>">
+参考图片 URL 数组。标准版最多 30 张，Flash 最多 10 张。
+</ParamField>
+
+<ParamField body="referenceVideos" type="array<string>">
+参考视频 URL 数组。标准版最多 10 段，Flash 最多 5 段。续写时将原片放在第一位。
+</ParamField>
+
+<ParamField body="referenceAudios" type="array<string>">
+参考音频 URL 数组。标准版最多 10 段，Flash 最多 5 段。
+</ParamField>
+
+## 常见问题
+
+- **提示参考素材缺失**。确认 `edit`、`extend` 至少包含一个 `role: "reference_video"`，并且 `video_url.url` 可直接下载。
+- **提示型号不支持**。2.6 没有 480p 型号，Flash 最高为 1080p。需要 480p 样片可使用 [2.5 标准版](./mai-2-5)。
+- **只收到任务 ID**。这是异步接口。请[查询任务](./query)，无需再次提交。

@@ -1,0 +1,177 @@
+---
+title: manxue MAI 2.0 视频生成
+sidebarTitle: 2.0 标准版、Fast 与 Mini
+description: 查看 2.0 标准版、Fast、Mini 的 8 个分辨率型号，按首帧、首尾帧和视频参考选择请求参数。
+api: "POST /v1/videos"
+---
+
+三款型号都支持文生视频、首尾帧和多素材参考。需要 1080p 或 4K 时选标准版。
+
+| 版本 | `model` | 输出时长 |
+| --- | --- | --- |
+| 标准版 | `manxue-2.0-mai-480p` | 4–15 秒 |
+| 标准版 | `manxue-2.0-mai-720p` | 4–15 秒 |
+| 标准版 | `manxue-2.0-mai-1080p` | 4–15 秒 |
+| 标准版 | `manxue-2.0-mai-4k` | 4–15 秒 |
+| Fast | `manxue-2.0-mai-fast-480p` | 4–15 秒 |
+| Fast | `manxue-2.0-mai-fast-720p` | 4–15 秒 |
+| Mini | `manxue-2.0-mai-mini-480p` | 4–15 秒，带参考视频 5–15 秒 |
+| Mini | `manxue-2.0-mai-mini-720p` | 4–15 秒，带参考视频 5–15 秒 |
+
+传入图片、视频或音频时，仍需填写非空提示词。Mini 仅在带参考视频时要求至少 5 秒。
+
+## 文生视频
+
+使用 `POST https://td.geeknow.ai/v1/videos` 创建任务。将 `YOUR_API_KEY` 换成自己的密钥。下方各场景的 JSON 均可直接替换 cURL 中的请求体，请先把 `example.com` 素材地址换成可公开下载的直链。
+
+<RequestExample>
+
+```bash cURL
+curl -sS -X POST https://td.geeknow.ai/v1/videos \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "manxue-2.0-mai-720p",
+    "prompt": "一列红色小火车穿过茶园，白色蒸汽在晨雾中散开，镜头平移跟拍。",
+    "duration": 4,
+    "ratio": "16:9"
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 已受理
+{
+  "id": "task_mai_20",
+  "task_id": "task_mai_20",
+  "object": "video",
+  "model": "manxue-2.0-mai-720p",
+  "status": "queued",
+  "progress": 0
+}
+```
+
+</ResponseExample>
+
+创建成功后保存 `id`，用相同密钥请求 `GET /v1/videos/{task_id}`。等 `status` 变为 `completed` 后下载 `video_url`。参见 [任务查询与下载](./query) 和 [通用请求参数](./generation)。
+
+## 从首帧生成视频
+
+`first_frame` 控制第一帧。需要指定最后一帧时，增加 `last_frame`。两者各限一张，同一请求不要再提交参考图片。
+
+<CodeGroup>
+
+```json Fast 单首帧
+{
+  "model": "manxue-2.0-mai-fast-480p",
+  "prompt": "从站台视角出发，红色小火车缓慢驶离车站。",
+  "first_frame": "https://example.com/station.jpg",
+  "ratio": "16:9",
+  "duration": 4,
+  "generate_audio": true
+}
+```
+
+```json 标准版首尾帧
+{
+  "model": "manxue-2.0-mai-1080p",
+  "prompt": "保持机位不动，火车从画面左侧驶过，最后露出空旷的站台。",
+  "first_frame": "https://example.com/train.jpg",
+  "last_frame": "https://example.com/platform.jpg",
+  "ratio": "16:9",
+  "duration": 6
+}
+```
+
+</CodeGroup>
+
+## 使用参考素材
+
+三款型号每次最多使用 **9 张参考图片、3 段参考视频和 3 段参考音频**。各类素材按提交顺序分别编号，从 `@图1`、`@视频1`、`@音频1` 开始。
+
+<CodeGroup>
+
+```json Mini 视频参考
+{
+  "model": "manxue-2.0-mai-mini-720p",
+  "prompt": "保留@图1的车身颜色，参考@视频1的跟拍速度，让列车沿海岸线行驶。",
+  "referenceImages": ["https://example.com/train.png"],
+  "referenceVideos": ["https://example.com/coast.mp4"],
+  "duration": 5,
+  "ratio": "16:9"
+}
+```
+
+```json Fast 图片与音频参考
+{
+  "model": "manxue-2.0-mai-fast-720p",
+  "content": [
+    {"type": "text", "text": "让@图1中的列车按@音频1的节奏驶过铁桥，透过车窗可以看到河流。"},
+    {"type": "image_url", "role": "reference_image", "image_url": {"url": "https://example.com/train.png"}},
+    {"type": "audio_url", "role": "reference_audio", "audio_url": {"url": "https://example.com/rail.mp3"}}
+  ],
+  "duration": 4,
+  "ratio": "16:9",
+  "generate_audio": true
+}
+```
+
+</CodeGroup>
+
+<Note>
+Mini 的 5 秒下限取决于请求里有没有参考视频。只使用图片、首尾帧或参考音频时仍可生成 4 秒视频。使用 Mini 参考视频生成 5 秒成片时，计费时长为 5 秒。
+</Note>
+
+## 请求参数
+
+<ParamField body="model" type="string" required>
+从上表选一个完整型号，如 `manxue-2.0-mai-720p`。分辨率以型号后缀为准。
+</ParamField>
+
+<ParamField body="prompt" type="string">
+描述主体、动作和镜头。需要非空提示词，也可改用 `content` 的文字项。
+</ParamField>
+
+<ParamField body="duration" type="integer" default="5">
+输出时长为 4–15 秒。Mini 带参考视频时为 5–15 秒。
+</ParamField>
+
+<ParamField body="ratio" type="string">
+可选 `16:9`、`9:16`、`1:1`、`4:3`、`3:4`、`21:9`。使用首帧时必填。
+</ParamField>
+
+<ParamField body="generate_audio" type="boolean">
+控制成片是否生成声音，使用 JSON 布尔值。
+</ParamField>
+
+<ParamField body="content" type="array<object>">
+用对象数组组织文字和素材，`role` 标记素材用途。也可用下方顶层字段，避免重复提交。
+</ParamField>
+
+<ParamField body="first_frame" type="string">
+首帧图片 URL，限一张。须同时指定 `ratio`，不能与参考图片混传。
+</ParamField>
+
+<ParamField body="last_frame" type="string">
+尾帧图片 URL，限一张。必须搭配 `first_frame`。
+</ParamField>
+
+<ParamField body="referenceImages" type="array<string>">
+参考图片 URL 数组。最多 9 张。
+</ParamField>
+
+<ParamField body="referenceVideos" type="array<string>">
+参考视频 URL 数组。最多 3 段。Mini 传入视频后最短生成 5 秒。
+</ParamField>
+
+<ParamField body="referenceAudios" type="array<string>">
+参考音频 URL 数组。最多 3 段。
+</ParamField>
+
+## 常见问题
+
+- **带参考视频却提示模式错误**。2.0 全系直接传参考素材，省略 `omni_reference_task_type`。需要编辑或续写时使用 [2.5 标准版](./mai-2-5) 或 [2.6 系列](./mai-2-6)。
+- **画幅或时长无效**。将 `adaptive`、`auto` 改为固定比例，时长填写正整数秒。若需要超过 15 秒，选择 2.5 或 2.6。
+- **素材下载失败**。确认直链无需登录即可访问，并在任务排队期间保持有效。[查询失败原因](./query) 时读取 `error.message`。
