@@ -24,6 +24,8 @@ api: "POST /v1/videos"
 
 ## 请求示例
 
+这里用 [Seedance 2.0 Mini](./seedance-series/seedance-2-0) 创建 4 秒的 480p 视频。其他型号支持的字段和操作请查阅[模型支持矩阵](./model-matrix)。
+
 <CodeGroup>
 
 ```bash
@@ -31,10 +33,11 @@ curl -X POST https://td.geeknow.ai/v1/videos \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "sora-2",
+    "model": "seedance-2.0-mini",
     "prompt": "一架纸飞机穿过明亮办公室，镜头平滑跟随",
-    "seconds": "5",
-    "size": "1280x720"
+    "duration": 4,
+    "resolution": "480p",
+    "ratio": "16:9"
   }'
 ```
 
@@ -48,10 +51,11 @@ resp = requests.post(
         "Content-Type": "application/json",
     },
     json={
-        "model": "sora-2",
+        "model": "seedance-2.0-mini",
         "prompt": "一架纸飞机穿过明亮办公室，镜头平滑跟随",
-        "seconds": "5",
-        "size": "1280x720",
+        "duration": 4,
+        "resolution": "480p",
+        "ratio": "16:9",
     },
     timeout=60,
 )
@@ -66,10 +70,11 @@ const response = await fetch("https://td.geeknow.ai/v1/videos", {
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    model: "sora-2",
+    model: "seedance-2.0-mini",
     prompt: "一架纸飞机穿过明亮办公室，镜头平滑跟随",
-    seconds: "5",
-    size: "1280x720",
+    duration: 4,
+    resolution: "480p",
+    ratio: "16:9",
   }),
 });
 
@@ -84,46 +89,41 @@ console.log(await response.json());
 
 ```json 200 - 创建成功
 {
-  "id": "video_abc123",
-  "task_id": "video_abc123",
+  "id": "task_seedance_001",
+  "task_id": "task_seedance_001",
   "object": "video",
-  "model": "sora-2",
+  "model": "seedance-2.0-mini",
   "status": "queued",
-  "progress": 0,
-  "created_at": 1735689600,
-  "seconds": "5",
-  "size": "1280x720"
+  "progress": 0
 }
 ```
 
 ```json 200 - 查询成功
 {
-  "id": "video_abc123",
-  "task_id": "video_abc123",
+  "id": "task_seedance_001",
+  "task_id": "task_seedance_001",
   "object": "video",
-  "model": "sora-2",
+  "model": "seedance-2.0-mini",
   "status": "completed",
   "progress": 100,
-  "created_at": 1735689600,
-  "completed_at": 1735689900,
-  "video_url": "https://...",
-  "seconds": "5",
-  "size": "1280x720"
+  "seconds": 4,
+  "duration": 4,
+  "resolution": "480p",
+  "video_url": "https://example.com/results/plane.mp4"
 }
 ```
 
 ```json 200 - 查询失败任务
 {
-  "id": "video_abc123",
-  "task_id": "video_abc123",
+  "id": "task_seedance_001",
+  "task_id": "task_seedance_001",
   "object": "video",
-  "model": "sora-2",
+  "model": "seedance-2.0-mini",
   "status": "failed",
-  "progress": 100,
-  "created_at": 1735689600,
+  "progress": 0,
   "error": {
-    "message": "Content policy violation",
-    "code": "content_policy"
+    "message": "视频生成失败",
+    "code": "video_generation_failed"
   }
 }
 ```
@@ -167,12 +167,14 @@ Remix 的源视频 ID。服务端会先用它回查原任务和原渠道。
 ## Body
 
 <ParamField body="model" type="string" required>
-视频模型名称，例如 `sora-2`、`sora_video2` 或其他渠道映射后的模型名。
+视频模型名称，例如 `seedance-2.0-mini`。
 </ParamField>
 
 <ParamField body="prompt" type="string" required>
 视频描述或 remix 指令。
 </ParamField>
+
+Seedance 的 `duration`、`resolution` 和 `ratio` 见[创建任务与公共参数](./seedance-series/generation)。以下可选字段按具体型号使用。
 
 <ParamField body="image" type="string">
 图生视频输入图。是否支持取决于具体上游。
@@ -213,18 +215,20 @@ Remix 的源视频 ID。服务端会先用它回查原任务和原渠道。
 ### 查询任务
 
 ```bash
-curl https://td.geeknow.ai/v1/videos/video_abc123 \
+curl https://td.geeknow.ai/v1/videos/task_seedance_001 \
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
 ### Remix
 
+仅适用于明确支持 Remix 的模型。将 `VIDEO_ID` 和 `MODEL_ID` 替换为对应原任务的 ID 和型号。上面的 Seedance 示例仅演示创建、查询和下载。
+
 ```bash
-curl -X POST https://td.geeknow.ai/v1/videos/video_abc123/remix \
+curl -X POST https://td.geeknow.ai/v1/videos/VIDEO_ID/remix \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "sora-2",
+    "model": "MODEL_ID",
     "prompt": "保持构图，把画面改成夜晚霓虹灯风格"
   }'
 ```
@@ -232,7 +236,7 @@ curl -X POST https://td.geeknow.ai/v1/videos/video_abc123/remix \
 ### 代理下载
 
 ```bash
-curl -L https://td.geeknow.ai/v1/videos/video_abc123/content \
+curl -L https://td.geeknow.ai/v1/videos/task_seedance_001/content \
   -H "Authorization: Bearer YOUR_API_KEY" \
   --output output.mp4
 ```

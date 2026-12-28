@@ -174,6 +174,38 @@
           "api-reference/videos/overview",
           "api-reference/videos/model-matrix",
           {
+            "group": "Seedance 系列",
+            "expanded": true,
+            "pages": [
+              "api-reference/videos/seedance-series/overview",
+              "api-reference/videos/seedance-series/generation",
+              "api-reference/videos/seedance-series/seedance-2-6",
+              "api-reference/videos/seedance-series/seedance-2-5",
+              "api-reference/videos/seedance-series/seedance-2-0",
+              "api-reference/videos/seedance-series/query"
+            ]
+          },
+          {
+            "group": "Seedance 2.0",
+            "expanded": true,
+            "pages": [
+              "api-reference/videos/seedance-2/overview",
+              "api-reference/videos/seedance-2/generation",
+              "api-reference/videos/seedance-2/query",
+              "api-reference/videos/seedance-2/asset-create-media",
+              "api-reference/videos/seedance-2/asset-get"
+            ]
+          },
+          {
+            "group": "Seedance 1.5",
+            "expanded": true,
+            "pages": [
+              "api-reference/videos/seedance/overview",
+              "api-reference/videos/seedance/doubao-seedance-1-5-pro",
+              "api-reference/videos/seedance/query"
+            ]
+          },
+          {
             "group": "manxue 公共说明",
             "expanded": true,
             "pages": [
@@ -282,53 +314,6 @@
               "api-reference/videos/omni/overview",
               "api-reference/videos/omni/omni-fast",
               "api-reference/videos/omni/omni-fast-v2v"
-            ]
-          },
-          {
-            "group": "Seedance 2.0",
-            "expanded": true,
-            "pages": [
-              "api-reference/videos/seedance-2/overview",
-              "api-reference/videos/seedance-2/generation",
-              "api-reference/videos/seedance-2/query",
-              "api-reference/videos/seedance-2/asset-create-media",
-              "api-reference/videos/seedance-2/asset-get"
-            ]
-          },
-          {
-            "group": "Seedance 1.5",
-            "expanded": true,
-            "pages": [
-              "api-reference/videos/seedance/overview",
-              "api-reference/videos/seedance/doubao-seedance-1-5-pro",
-              "api-reference/videos/seedance/query"
-            ]
-          },
-          {
-            "group": "国产视频模型",
-            "expanded": true,
-            "pages": [
-              "api-reference/videos/aigc/overview",
-              "api-reference/videos/aigc/generation",
-              "api-reference/videos/aigc/query"
-            ]
-          },
-          {
-            "group": "Sora 视频",
-            "expanded": true,
-            "pages": [
-              "api-reference/videos/sora/overview",
-              "api-reference/videos/sora/generation",
-              "api-reference/videos/sora/query"
-            ]
-          },
-          {
-            "group": "Veo 视频",
-            "expanded": true,
-            "pages": [
-              "api-reference/videos/veo/overview",
-              "api-reference/videos/veo/generation",
-              "api-reference/videos/veo/query"
             ]
           },
           {

@@ -1,0 +1,122 @@
+---
+title: Seedance 2.0 标准版、Fast 与 Mini
+sidebarTitle: 2.0 标准版、Fast 与 Mini
+description: 用 Seedance 2.0 三款型号创建 4–15 秒视频，设置首尾帧、参考视频和自动画幅。
+api: "POST /v1/videos"
+---
+
+三款型号都能生成短片。需要 1080p 或 4K 时选择标准版。使用 Mini 生成 4 秒视频时，可以传图片或音频，加入参考视频后最短为 5 秒。
+
+| `model` | `resolution` | 无参考视频 | 有参考视频 |
+| --- | --- | --- | --- |
+| `seedance-2.0` | `480p`、`720p`、`1080p`、`4k` | 4–15 秒 | 4–15 秒 |
+| `seedance-2.0-fast` | `480p`、`720p` | 4–15 秒 | 4–15 秒 |
+| `seedance-2.0-mini` | `480p`、`720p` | 4–15 秒 | 5–15 秒 |
+
+<Note>
+本页适用于 `seedance-2.0` 开头的型号。使用 `doubao-seedance-2-0-260128` 或其 Fast 版本时请查看 [Doubao Seedance 2.0](../seedance-2/generation)。
+</Note>
+
+## 创建任务
+
+将 `YOUR_API_KEY` 换成自己的密钥。下方各场景的 JSON 示例可直接替换 cURL 请求体。使用素材时，请把示例中的 `example.com` 链接换成可下载的公网直链。
+
+<RequestExample>
+
+```bash cURL
+curl -sS -X POST https://td.geeknow.ai/v1/videos \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedance-2.0-fast",
+    "prompt": "晨光从窗户洒在桌上，一朵白色睡莲缓缓绽放，固定镜头。",
+    "resolution": "720p",
+    "duration": 4,
+    "ratio": "1:1"
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 已受理
+{
+  "id": "task_seedance_20",
+  "task_id": "task_seedance_20",
+  "object": "video",
+  "model": "seedance-2.0-fast",
+  "status": "queued",
+  "progress": 0
+}
+```
+
+</ResponseExample>
+
+保存返回的 `id`，用相同密钥[查询任务并下载成片](./query)。每次查询检查 `status`，`completed` 时读取 `video_url`，`failed` 时查看 `error.message`。
+
+## 请求参数
+
+<ParamField body="model" type="string" required>
+选择 `seedance-2.0`、`seedance-2.0-fast` 或 `seedance-2.0-mini`。
+</ParamField>
+
+<ParamField body="resolution" type="string" default="720p">
+Fast 和 Mini 可选 `480p`、`720p`。标准版还可选 `1080p`、`4k`。
+</ParamField>
+
+<ParamField body="duration" type="integer" default="5">
+按上表填写整数秒数。带参考视频时也可用 `-1` 匹配第一段视频的时长，先按 15 秒预估，收到有效输出时长后再结算。
+</ParamField>
+
+<ParamField body="ratio" type="string">
+可选 `16:9`、`9:16`、`1:1`、`4:3`、`3:4`、`21:9`，也可用 `auto` 或 `adaptive` 自动匹配。省略时由输入决定。
+</ParamField>
+
+## 首尾帧与参考视频
+
+使用 `first_frame` 指定开头，`last_frame` 指定结尾，各限一张。尾帧必须搭配首帧。使用首尾帧时请勿同时提交参考图片。
+
+多素材参考最多可传 9 张图片、3 段视频和 3 段音频。直接传入素材即可，**省略 `omni_reference_task_type`**，即使传 `auto` 也会报错。
+
+<CodeGroup>
+
+```json 标准版首尾帧
+{
+  "model": "seedance-2.0",
+  "prompt": "固定镜头，让睡莲从含苞逐渐舒展到盛开，水面有细小涟漪。",
+  "first_frame": "https://example.com/bud.jpg",
+  "last_frame": "https://example.com/bloom.jpg",
+  "resolution": "1080p",
+  "duration": 6,
+  "ratio": "1:1"
+}
+```
+
+```json Fast 参考图片
+{
+  "model": "seedance-2.0-fast",
+  "prompt": "保持@图1中睡莲的白色花瓣和金色花蕊，镜头环绕水面移动。",
+  "referenceImages": ["https://example.com/lily.jpg"],
+  "resolution": "720p",
+  "duration": 5,
+  "ratio": "adaptive"
+}
+```
+
+```json Mini 参考视频
+{
+  "model": "seedance-2.0-mini",
+  "prompt": "参考@视频1的推镜速度，从池塘全景推到一朵白色睡莲的特写。",
+  "referenceVideos": ["https://example.com/pond.mp4"],
+  "resolution": "480p",
+  "duration": 5,
+  "ratio": "16:9"
+}
+```
+
+</CodeGroup>
+
+如果需要更换原片背景，或从最后一帧继续生成，请改用[支持编辑和延长的型号](./overview)。如果设置了 `generate_audio: false`，请在下载后复核音轨，成片仍可能有声音。
+
+[全部型号](./overview) · [公共参数与素材格式](./generation) · [任务查询与下载](./query)

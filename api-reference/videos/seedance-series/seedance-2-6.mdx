@@ -1,0 +1,142 @@
+---
+title: Seedance 2.6 标准版与 Flash
+sidebarTitle: 2.6 标准版与 Flash
+description: 用 Seedance 2.6 生成 720p 至 4K 视频，按原片时长编辑或从最后一帧续写。
+api: "POST /v1/videos"
+---
+
+两款型号都支持 4–30 秒视频、编辑和延长。需要 4K 或超过 5 条参考视频时选标准版。
+
+| `model` | `resolution` | 参考图片 | 参考视频 | 参考音频 |
+| --- | --- | --- | --- | --- |
+| `seedance-2.6` | `720p`、`1080p`、`4k` | 30 张 | 10 段 | 10 段 |
+| `seedance-2.6-flash` | `720p`、`1080p` | 10 张 | 5 段 | 5 段 |
+
+## 创建任务
+
+将 `YOUR_API_KEY` 换成自己的密钥。下方各场景的 JSON 示例可直接替换 cURL 请求体。使用素材时，请把示例中的 `example.com` 链接换成可下载的公网直链。
+
+<RequestExample>
+
+```bash cURL
+curl -sS -X POST https://td.geeknow.ai/v1/videos \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedance-2.6-flash",
+    "prompt": "镜头从白色灯塔的窗台缓慢拉远，一架纸飞机飞向远处的帆船。",
+    "resolution": "1080p",
+    "duration": 4,
+    "ratio": "9:16"
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 已受理
+{
+  "id": "task_seedance_26",
+  "task_id": "task_seedance_26",
+  "object": "video",
+  "model": "seedance-2.6-flash",
+  "status": "queued",
+  "progress": 0
+}
+```
+
+</ResponseExample>
+
+保存返回的 `id`，用相同密钥[查询任务并下载成片](./query)。每次查询检查 `status`，`completed` 时读取 `video_url`，`failed` 时查看 `error.message`。
+
+## 请求参数
+
+<ParamField body="model" type="string" required>
+选择 `seedance-2.6` 或 `seedance-2.6-flash`。
+</ParamField>
+
+<ParamField body="resolution" type="string" default="720p">
+均可选 `720p` 或 `1080p`。仅标准版可选 `4k`。两款都不支持 `480p` 或样片。
+</ParamField>
+
+<ParamField body="duration" type="integer" default="5">
+填写 4–30 的整数。带参考视频且不延长时，可传 `-1` 匹配首段视频时长。自动时长先按 30 秒预估，完成后按有效输出时长结算，缺失时保留预估值。
+</ParamField>
+
+<ParamField body="ratio" type="string" default="16:9">
+固定画幅可选 `16:9`、`9:16`、`1:1`、`4:3`、`3:4`、`21:9`。不支持 `auto` 或 `adaptive`。
+</ParamField>
+
+<ParamField body="omni_reference_task_type" type="string">
+省略或传 `auto` 自动判断。指定 `reference` 时至少提供一份参考素材。`edit` 或 `extend` 必须提供参考视频。
+</ParamField>
+
+## 首尾帧过渡
+
+用 `first_frame` 指定起始画面，按需添加 `last_frame`。首尾帧各限一张。只传尾帧，或把首尾帧和任意参考素材一起提交，都会报错。
+
+```json
+{
+  "model": "seedance-2.6",
+  "prompt": "固定机位，云层渐渐染红，灯塔在日落时亮起。",
+  "first_frame": "https://example.com/morning.jpg",
+  "last_frame": "https://example.com/sunset.jpg",
+  "resolution": "4k",
+  "duration": 8,
+  "ratio": "16:9"
+}
+```
+
+## 参考、编辑与延长
+
+按出现顺序用 `@video1`、`@video2` 指代视频。使用 MP4 或 MOV，建议每段 2–30 秒、最多 200 MB、24–60 fps，所有视频合计不超过 30 秒。
+
+<CodeGroup>
+
+```json 参考运镜
+{
+  "model": "seedance-2.6-flash",
+  "omni_reference_task_type": "reference",
+  "content": [
+    {"type": "text", "text": "沿用 @video1 的低空跟拍镜头，让参考图中的纸飞机掠过海浪。"},
+    {"type": "image_url", "role": "reference_image", "image_url": {"url": "https://example.com/plane.jpg"}},
+    {"type": "video_url", "role": "reference_video", "video_url": {"url": "https://example.com/motion.mp4"}}
+  ],
+  "resolution": "720p",
+  "duration": 6,
+  "ratio": "16:9"
+}
+```
+
+```json 编辑并匹配时长
+{
+  "model": "seedance-2.6",
+  "omni_reference_task_type": "edit",
+  "prompt": "保留 @video1 的飞行轨迹和镜头运动，把晴天的海岸换成雪山。",
+  "referenceVideos": ["https://example.com/flight.mp4"],
+  "resolution": "1080p",
+  "duration": -1,
+  "ratio": "16:9"
+}
+```
+
+```json 续写 4 秒
+{
+  "model": "seedance-2.6-flash",
+  "omni_reference_task_type": "extend",
+  "prompt": "从 @video1 的结尾继续，纸飞机绕过灯塔，飞向帆船。",
+  "referenceVideos": ["https://example.com/flight.mp4"],
+  "resolution": "720p",
+  "duration": 4,
+  "ratio": "16:9"
+}
+```
+
+</CodeGroup>
+
+<Note>
+延长时将原片放在 `referenceVideos` 第一位，建议沿用原片画幅。给 8 秒原片续写 4 秒，`duration` 填 `4`，返回并计费的是新增的 4 秒片段。需要完整的 12 秒视频时，请将原片和续写片段按顺序拼接。
+</Note>
+
+[全部型号](./overview) · [公共参数与素材格式](./generation) · [任务查询与下载](./query)

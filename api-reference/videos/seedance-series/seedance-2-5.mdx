@@ -1,0 +1,135 @@
+---
+title: Seedance 2.5 标准版与 Flash
+sidebarTitle: 2.5 标准版与 Flash
+description: 对照 Seedance 2.5 的编辑、延长和自动时长参数，使用标准版生成 480p 样片。
+api: "POST /v1/videos"
+---
+
+两款型号都能生成 4–30 秒视频。需要延长、样片或 1080p 以上输出时选择标准版。需要跟随参考视频时长时选择 Flash。
+
+| `model` | `resolution` | `omni_reference_task_type` | 自动时长 |
+| --- | --- | --- | --- |
+| `seedance-2.5` | `480p`、`720p`、`1080p`、`4k` | `auto`、`reference`、`edit`、`extend` | 不支持 |
+| `seedance-2.5-flash` | `480p`、`720p` | `auto`、`edit` | 带参考视频时可用 |
+
+## 创建任务
+
+将 `YOUR_API_KEY` 换成自己的密钥。下方各场景的 JSON 示例可直接替换 cURL 请求体。使用素材时，请把示例中的 `example.com` 链接换成可下载的公网直链。
+
+<RequestExample>
+
+```bash cURL
+curl -sS -X POST https://td.geeknow.ai/v1/videos \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "seedance-2.5",
+    "prompt": "一只纸船沿着溪流穿过石桥，镜头贴近水面缓慢跟拍。",
+    "resolution": "1080p",
+    "duration": 6,
+    "ratio": "16:9"
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 已受理
+{
+  "id": "task_seedance_25",
+  "task_id": "task_seedance_25",
+  "object": "video",
+  "model": "seedance-2.5",
+  "status": "queued",
+  "progress": 0
+}
+```
+
+</ResponseExample>
+
+保存返回的 `id`，用相同密钥[查询任务并下载成片](./query)。每次查询检查 `status`，`completed` 时读取 `video_url`，`failed` 时查看 `error.message`。
+
+## 请求参数
+
+<ParamField body="model" type="string" required>
+选择 `seedance-2.5` 或 `seedance-2.5-flash`。
+</ParamField>
+
+<ParamField body="resolution" type="string" default="720p">
+普通任务默认 `720p`。两款都支持 `480p`。只有标准版可以选择 `1080p` 或 `4k`。
+</ParamField>
+
+<ParamField body="duration" type="integer" default="5">
+标准版只能填写 4–30 的整数。延长时填写新增秒数。Flash 带参考视频时还可传 `-1` 匹配首段视频，先按 30 秒预估，收到有效输出时长后再结算。
+</ParamField>
+
+<ParamField body="ratio" type="string">
+两款均支持 `16:9`、`9:16`、`1:1`、`4:3`、`3:4`、`21:9`。标准版用 `first_frame` 时请明确指定固定画幅。Flash 还可选 `auto` 或 `adaptive`。
+</ParamField>
+
+<ParamField body="omni_reference_task_type" type="string" default="auto">
+普通生成可省略。标准版支持显式 `reference`，Flash 收到 `reference` 时按 `auto` 处理。使用 `edit` 或 `extend` 时，至少传入一段参考视频。Flash 不支持 `extend`。
+</ParamField>
+
+<ParamField body="draft" type="boolean">
+仅标准版支持。`true` 生成 480p 样片，此时可省略 `resolution` 或指定 `480p`。当前不支持 `draft_task_id` 或 `draft_task` 升级样片。需要高清成片时请去掉 `draft`，指定目标分辨率后另行提交。
+</ParamField>
+
+## 参考素材数量
+
+Flash 添加第一条参考视频后，图片和音频上限会同时降低。首尾帧各限一张，使用尾帧必须同时提供首帧，首尾帧与参考图片互斥。
+
+| 型号和输入 | 参考图片 | 参考视频 | 参考音频 |
+| --- | --- | --- | --- |
+| 标准版 | 30 张 | 10 段 | 10 段 |
+| Flash，未传视频 | 30 张 | 0 段 | 10 段 |
+| Flash，已传视频 | 10 张 | 5 段 | 5 段 |
+
+## 按场景选择请求体
+
+<CodeGroup>
+
+```json Flash 编辑
+{
+  "model": "seedance-2.5-flash",
+  "omni_reference_task_type": "edit",
+  "prompt": "保留@视频1中纸船的运动，把岸边的树换成深秋的红枫。",
+  "referenceVideos": ["https://example.com/boat.mp4"],
+  "resolution": "720p",
+  "duration": -1,
+  "ratio": "16:9"
+}
+```
+
+```json 标准版延长
+{
+  "model": "seedance-2.5",
+  "omni_reference_task_type": "extend",
+  "prompt": "接着@视频1的结尾，纸船驶出桥洞，进入阳光照亮的河面。",
+  "referenceVideos": ["https://example.com/boat.mp4"],
+  "resolution": "1080p",
+  "duration": 4,
+  "ratio": "16:9"
+}
+```
+
+```json 标准版首帧样片
+{
+  "model": "seedance-2.5",
+  "prompt": "从岸边的纸船开始，镜头慢慢推近，船随波浪向前漂。",
+  "first_frame": "https://example.com/boat.jpg",
+  "draft": true,
+  "resolution": "480p",
+  "duration": 4,
+  "ratio": "16:9"
+}
+```
+
+</CodeGroup>
+
+<Note>
+`last_frame` 是你提供的结尾画面。若要取得生成视频的最后一帧，可传 `return_last_frame: true`，完成后检查 `last_frame_url` 是否存在。缺少链接时可[从成片提取尾帧](./query)。
+</Note>
+
+[全部型号](./overview) · [公共参数与素材格式](./generation) · [任务查询与下载](./query)

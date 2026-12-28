@@ -2,3 +2,7 @@
 .mintlify-home/**
 # 仅供本仓库维护者使用。
 AGENTS.md
+# 保留已下架的文档源文件，不纳入站点。
+api-reference/videos/aigc/**
+api-reference/videos/sora/**
+api-reference/videos/veo/**

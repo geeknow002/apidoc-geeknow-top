@@ -11,24 +11,56 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 
 | 模型家族 | 代表模型 | 文档页面 | 推荐入口 | 常用模式 | 参考素材传法 |
 | --- | --- | --- | --- | --- | --- |
+| Seedance 系列 | `seedance-2.6`、`seedance-2.5-flash`、`seedance-2.0-mini` 等 | [选型](./seedance-series/overview) · [创建](./seedance-series/generation) · [查询](./seedance-series/query) | `/v1/videos` | 文生、首尾帧、多素材参考，部分型号支持编辑或延长 | JSON 顶层 URL 字段或 `content[]`，通过 `resolution` 选择分辨率 |
+| Seedance 2.0 | `doubao-seedance-2-0-260128`、`doubao-seedance-2-0-fast-260128` | [概览](/api-reference/videos/seedance-2/overview) | `/v1/videos` | 文生视频、首帧、尾帧、参考图、参考视频、参考音频 | JSON URL 字段 |
+| Seedance 1.5 | `doubao-seedance-1-5-pro_480p`、`doubao-seedance-1-5-pro_720p`、`doubao-seedance-1-5-pro_1080p` | [概览](/api-reference/videos/seedance/overview) | `/v1/videos` | 文生视频、首帧生视频、首尾帧 | multipart URL 字段 |
 | manxue AC / TT / 21 / AP | `manxue-2.5-ac-8-720p`、`manxue-2.5-tt-1-720p`、`manxue-2.5-21`、`manxue-2.5-ap-1` | [概览](/api-reference/videos/manxue/overview) | AC / TT / 21：`/v1/videos`；AP：`/v1/video/generations` | 文生、图片参考、音视频参考；AP 有独立首尾帧 | 按分组使用三类字符串数组；数量与编码见分组文档 |
 | manxue MAI | `manxue-2.6-mai-720p`、`manxue-2.5-mai-flash-720p`、`manxue-2.0-mai-mini-480p` 等 | [选型](/api-reference/videos/manxue-mai/overview) · [创建](/api-reference/videos/manxue-mai/generation) · [查询](/api-reference/videos/manxue-mai/query) | `/v1/videos` | 文生、首尾帧、多素材参考，部分型号可编辑和延长 | 分辨率由型号后缀指定，素材数量按版本区分 |
 | manxue SNU | `manxue-2.5-snu-3` | [生成](/api-reference/videos/manxue-snu/generation) | `/v1/videos` | 文生、首帧、首尾帧、多模态参考 | JSON `reference_images` / `reference_videos` / `reference_audios`；素材上限由型号服务端校验 |
 | MAGI-2 | `magi-2` | [概览](/api-reference/videos/magi-2/overview) | `/v1/videos` | 文生视频、图片参考、视频参考、音频参考 | JSON `prompt` + `parts[]`；最多 10 图、5 视频、5 音频，固定 `1080p` |
 | muse-video 系列 | `muse-video-2.0` | [2.0 生成](/api-reference/videos/muse/muse-video-2-0) | `/v1/videos` | 文生视频、首尾帧、多模态参考、续写 | `first_frame`、`last_frame`、`reference_images` 合计最多 20 张，另可传 5 段视频、5 段音频和 1 段续写视频 |
 | muse-video 系列 | `muse-video` | [经典版生成](/api-reference/videos/muse/generation) | `/v1/videos` | 文生视频、首帧生视频、多图参考 | 首帧使用 `image`，多图参考使用 `images` + `mode: "i2v"`，图片均为公网 URL |
-| Sora | `sora-2` | [概览](/api-reference/videos/sora/overview) | `/v1/videos` | 文生视频、首帧生视频 | JSON `input_reference` |
-| Veo | `veo_3_1`、`veo_3_1-fast` | [概览](/api-reference/videos/veo/overview) | `/v1/videos` | 文生视频、首尾帧、参考生视频 | JSON `input_reference` |
 | Grok Imagine | `grok-imagine-video`、`grok-imagine-video-1.5-preview` | [概览](/api-reference/videos/grok/overview) | `/v1/videos` | 文生视频、图生视频、参考图视频 | JSON `image` / `images`；参考图最多 `7` 张，1.5 Preview 使用 `images` |
 | Omni | `omni-fast`、`omni-fast-v2v` | [概览](/api-reference/videos/omni/overview) | `/v1/videos` | 文生视频、图生视频、首尾帧、多参考图、参考视频编辑 | JSON `first_image_url` / `last_image_url` / `images` / `video` |
 | MiniMax H3 | `MiniMax-H3`（兼容 `minimax-h3` 历史名称） | [概览](/api-reference/videos/minimax-h3/overview) | `/v1/videos` | 文生视频、首帧、尾帧、首尾帧、参考图片、参考视频、参考音频 | JSON `content[]`；固定 `768P`，`duration` 为 1-15 秒 |
 | mini-2.0 | `mini-2.0` | [概览](/api-reference/videos/mini-2.0/overview) | `/v1/videos` | 文生视频、参考图生视频 | JSON `model` / `prompt` / `duration` / `ratio` / `resolution` / `images`；参考图最多 `9` 张 |
 | Wan 3.0 | `wan3.0-video`、`wan3.0-video-prime` | [概览](/api-reference/videos/wan3/overview) | `/v1/videos` | 文生视频、首帧、首尾帧、多图参考、参考视频、参考音频 | JSON `image` / `images` / `input_reference` / `metadata`；高级场景可用原生 `input.media` |
-| 国产视频模型（AIGC） | `Vidu-*`、`Kling-*`、`GV-*`、`OS-*`、`Hunyuan-*`、`Mingmou-*`、`Hailuo-*`、`SV-*`、`JV-*` | [概览](/api-reference/videos/aigc/overview) | `/v1/videos` | 文生、图生、参考图、参考视频、首尾帧、动作控制、数字人、对口型、模板特效 | JSON `image` / `images` / `input_reference` / `metadata` |
-| Seedance 2.0 | `doubao-seedance-2-0-260128`、`doubao-seedance-2-0-fast-260128` | [概览](/api-reference/videos/seedance-2/overview) | `/v1/videos` | 文生视频、首帧、尾帧、参考图、参考视频、参考音频 | JSON URL 字段 |
-| Seedance 1.5 | `doubao-seedance-1-5-pro_480p`、`doubao-seedance-1-5-pro_720p`、`doubao-seedance-1-5-pro_1080p` | [概览](/api-reference/videos/seedance/overview) | `/v1/videos` | 文生视频、首帧生视频、首尾帧 | multipart URL 字段 |
 
 ## 分家族说明
+
+### Seedance 系列
+
+| 项目 | 说明 |
+| --- | --- |
+| 创建与查询 | [`POST /v1/videos`](./seedance-series/generation) · [`GET /v1/videos/{task_id}`](./seedance-series/query) |
+| 型号与分辨率 | [7 个 `seedance-*` 型号](./seedance-series/overview)共用 `resolution`，普通生成默认 `720p` |
+| [2.6 标准版与 Flash](./seedance-series/seedance-2-6) | 4–30 秒，均可编辑和延长。首尾帧与所有参考素材互斥 |
+| [2.5 标准版与 Flash](./seedance-series/seedance-2-5) | 4–30 秒，均可编辑。仅标准版可延长或生成 480p 样片 |
+| [2.0 标准版、Fast 与 Mini](./seedance-series/seedance-2-0) | 4–15 秒，Mini 带参考视频时最短 5 秒。省略 `omni_reference_task_type` |
+| 下载结果 | 完成后读取 `video_url`，或使用 `GET /v1/videos/{task_id}/content` |
+
+### Seedance 2.0
+
+| 项目 | 说明 |
+| --- | --- |
+| 模型示例 | `doubao-seedance-2-0-260128`、`doubao-seedance-2-0-fast-260128` |
+| 推荐入口 | `POST /v1/videos` |
+| 文档页面 | [Seedance 2.0 概览](/api-reference/videos/seedance-2/overview) |
+| 常见字段 | `prompt`、`duration`、`aspect_ratio`、`first_image`、`last_image`、`reference_image_urls`、`reference_video_url`、`reference_video_urls`、`reference_audios`、`reference_audio_urls`、`audio_url` |
+| 请求格式 | `application/json` |
+| 特别说明 | 素材字段传公网 URL 或 `asset://{asset_id}`；本地文件先转成服务端可访问的 URL |
+
+### Seedance 1.5
+
+| 项目 | 说明 |
+| --- | --- |
+| 模型示例 | `doubao-seedance-1-5-pro_480p`、`doubao-seedance-1-5-pro_720p`、`doubao-seedance-1-5-pro_1080p` |
+| 推荐入口 | `POST /v1/videos` |
+| 文档页面 | [Seedance 1.5 概览](/api-reference/videos/seedance/overview) |
+| 常见字段 | `prompt`、`seconds`、`size` |
+| 参考图 | multipart `first_frame_image`、`last_frame_image`，字段值为图片 URL |
+| 时长规则 | 当前时长限制在 `4` 到 `11` 秒之间 |
+| 注意事项 | 不适合“参考生视频”模式 |
 
 ### manxue AC / TT / 21 / AP / MAI / SNU
 
@@ -104,40 +136,6 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 | 模式说明 | 文生和单张首帧省略 `mode`；参考生视频传 `mode: "i2v"`，并提供至少一张图片 |
 | 结果读取 | 完成后优先读取 `result.url`，其次为 `video_url`、`url`；无可用直链时尝试 `/content` |
 
-### Sora
-
-| 项目 | 说明 |
-| --- | --- |
-| 模型示例 | `sora-2` |
-| 推荐入口 | `POST /v1/videos` |
-| 文档页面 | [Sora 视频概览](/api-reference/videos/sora/overview) |
-| 常见字段 | `prompt`、`size`、`seconds`、`input_reference` |
-| 参考图 | JSON `input_reference` |
-| 尺寸 | 通过顶层 `size` 传入，例如 `1280x720`、`720x1280` |
-| 时长 | 通过 `seconds` 提交；具体可用值以当前上游和渠道配置为准 |
-
-### Veo
-
-| 项目 | 说明 |
-| --- | --- |
-| 模型示例 | `veo_3_1`、`veo_3_1-fast` |
-| 推荐入口 | `POST /v1/videos` |
-| 文档页面 | [Veo 视频概览](/api-reference/videos/veo/overview) |
-| 常见模式 | 文生视频、首尾帧、参考生视频 |
-| 参考图 | JSON `input_reference`，由服务端转换为 Veo 请求结构 |
-| 注意事项 | 参考生视频模式下，会优先约束为横屏思路，避免上游不兼容 |
-
-### 国产视频模型（AIGC）
-
-| 项目 | 说明 |
-| --- | --- |
-| 模型示例 | `Vidu-*`、`Kling-*`、`GV-*`、`OS-*`、`Hunyuan-*`、`Mingmou-*`、`Hailuo-*`、`SV-*`、`JV-*` |
-| 推荐入口 | `POST /v1/videos` |
-| 文档页面 | [国产视频模型概览](/api-reference/videos/aigc/overview) |
-| 常见字段 | `model`、`prompt`、`seconds`、`duration`、`size`、`image`、`images`、`metadata` |
-| 参考图 | 支持 `image`、`images`、`input_reference`，高级场景也可通过 `metadata.file_infos` 传入 |
-| 典型场景 | 文生视频、图生视频、参考图、参考视频、首尾帧、动作控制、数字人、对口型、模板特效 |
-
 ### Grok Imagine
 
 | 项目 | 说明 |
@@ -204,106 +202,43 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 | 参考素材 | 参考图最多 `10` 张，参考视频最多 `5` 个，参考音频最多 `5` 个 |
 | 客户端域名 | `https://td.geeknow.ai` |
 
-### Seedance 2.0
-
-| 项目 | 说明 |
-| --- | --- |
-| 模型示例 | `doubao-seedance-2-0-260128`、`doubao-seedance-2-0-fast-260128` |
-| 推荐入口 | `POST /v1/videos` |
-| 文档页面 | [Seedance 2.0 概览](/api-reference/videos/seedance-2/overview) |
-| 常见字段 | `prompt`、`duration`、`aspect_ratio`、`first_image`、`last_image`、`reference_image_urls`、`reference_video_url`、`reference_video_urls`、`reference_audios`、`reference_audio_urls`、`audio_url` |
-| 请求格式 | `application/json` |
-| 特别说明 | 素材字段传公网 URL 或 `asset://{asset_id}`；本地文件先转成服务端可访问的 URL |
-
-### Seedance 1.5
-
-| 项目 | 说明 |
-| --- | --- |
-| 模型示例 | `doubao-seedance-1-5-pro_480p`、`doubao-seedance-1-5-pro_720p`、`doubao-seedance-1-5-pro_1080p` |
-| 推荐入口 | `POST /v1/videos` |
-| 文档页面 | [Seedance 1.5 概览](/api-reference/videos/seedance/overview) |
-| 常见字段 | `prompt`、`seconds`、`size` |
-| 参考图 | multipart `first_frame_image`、`last_frame_image`，字段值为图片 URL |
-| 时长规则 | 当前时长限制在 `4` 到 `11` 秒之间 |
-| 注意事项 | 不适合“参考生视频”模式 |
-
-### 阿里 wan2.6
-
-| 项目 | 说明 |
-| --- | --- |
-| 模型示例 | `wan2.6-t2v:1280*720`、`wan2.6-t2v:1920*1080`、`wan2.6-i2v:1280*720`、`wan2.6-i2v:1920*1080` |
-| 推荐入口 | `POST /v1/videos` |
-| 文档页面 | [国产视频模型概览](/api-reference/videos/aigc/overview) |
-| 常见模式 | `t2v` 文生视频、`i2v` 图生视频 |
-| 分辨率 | 模型名里已经带固定分辨率档位 |
-| 参考图 | `i2v` 常见是单图输入 |
-
-### Vidu
-
-| 项目 | 说明 |
-| --- | --- |
-| 模型示例 | `Vidu-q3-pro`、`Vidu-q3-turbo` |
-| 推荐入口 | `POST /v1/videos` |
-| 文档页面 | [国产视频模型概览](/api-reference/videos/aigc/overview) |
-| 请求风格 | JSON |
-| 首帧图 | `image` |
-| 首尾帧 | `image` + `metadata.last_frame_url` |
-| 参考生视频 | `images` 最多常见 3 张 |
-
-### Kling
-
-| 项目 | 说明 |
-| --- | --- |
-| 模型示例 | `Kling-3.0`、`Kling-3.0-Omni` |
-| 推荐入口 | `POST /v1/videos` 或官方兼容路由 `/kling/v1/videos/*` |
-| 文档页面 | [国产视频模型概览](/api-reference/videos/aigc/overview) |
-| 请求风格 | JSON |
-| 常见字段 | `prompt`、`seconds`、`metadata.output_config` |
-| 参考图 | `image` |
-| 音频 | 可通过 `metadata.output_config.audio_generation` 控制 |
-
-### Hailuo
-
-| 项目 | 说明 |
-| --- | --- |
-| 模型示例 | `Hailuo-2.3`、`Hailuo-2.3-fast` |
-| 推荐入口 | `POST /v1/videos` |
-| 文档页面 | [国产视频模型概览](/api-reference/videos/aigc/overview) |
-| 请求风格 | JSON |
-| 常见字段 | `prompt`、`seconds`、`metadata.output_config.resolution` |
-| 参考图 | `image` |
-| 注意事项 | 不应依赖 `aspect_ratio`；当前更适合文生视频和首帧生视频 |
-
 ## 生成模式支持
 
 | 模型家族 | 文生视频 | 首帧生视频 | 首尾帧 | 参考生视频 | 音频开关 |
 | --- | --- | --- | --- | --- | --- |
+| [Seedance 系列](./seedance-series/overview) | `prompt` 或 `content` 文本 | `first_frame` | `first_frame` + `last_frame` | 图片、视频和音频，数量上限按型号区分 | 可传 `generate_audio`，关闭后仍可能有声音 |
+| Seedance 2.0 | 支持 | 支持 | 支持 | 支持参考图、参考视频和参考音频 | 模型相关 |
+| Seedance 1.5 | 支持 | 支持 | 支持 | 建议使用首帧或首尾帧 | 依赖上游 |
 | manxue AC / TT / 21 / AP | 可提交纯文本任务 | AC / TT / 21 通过图片数组；AP 使用独立字段 | AC / TT / 21 作为参考图提交；AP 使用独立字段 | 按型号支持图片、视频、音频，详见分组限制 | TT 可控制；21 固定 true；AC / AP 不提交开关 |
 | manxue MAI | `prompt` 或 `content` 文本 | `first_frame` | `first_frame` + `last_frame` | 各版本均禁止首尾帧混传参考图片，2.6 禁止混传任何参考素材 | 2.0、2.5 可传 `generate_audio` |
 | manxue SNU | 可提交纯文本任务 | `first_frame`，比例自适应 | `first_frame` + `last_frame`，比例自适应 | 素材数量按型号；不能与帧字段混传任何参考素材 | `generate_audio` |
 | MAGI-2 | 支持 | 使用图片参考，无独立首帧角色 | 当前接入不提供 | 支持最多 10 张图片、5 段视频和 5 段音频 | `generateAudio` |
 | `muse-video-2.0` | 支持 | `first_frame` | `first_frame` + `last_frame` | 最多 20 图（含首尾帧）、5 视频、5 音频，另可传 `previous_video` 续写 | `mute_voice` 控制人物静音，仍可保留环境声和音乐 |
 | `muse-video` | 支持 | 支持单张首帧 | 当前接入不提供 | 支持多图参考，第一张作为起始画面，其余作主体、场景和风格参考 | 当前请求不提供 |
-| Sora | 支持 | 支持 | 部分场景依赖上游 | 部分场景通过多图参考实现 | 支持 |
-| Veo | 支持 | 可通过参考图实现 | 支持 | 支持 | 依赖上游 |
 | Grok Imagine | 支持 | 支持 | 依赖上游 | 支持 | 依赖上游 |
 | Omni | 支持 | 支持 | 支持 | `omni-fast` 支持参考图；`omni-fast-v2v` 支持参考视频 | 模型相关 |
 | MiniMax H3 | 支持 | 支持 | 支持 | 支持参考图片、最多 3 段参考视频和最多 3 段参考音频；关键帧角色不能与 `reference_*` 角色混用 | 原生音频能力，插件强制启用 |
 | mini-2.0 | 支持 | 支持 | 不支持专用首尾帧字段 | 支持最多 9 张参考图 | 模型相关 |
 | Wan 3.0 | 支持 | 支持 | 支持 | 支持多图、参考视频和参考音频；高级场景可直接传 `input.media` | 可通过 `metadata.parameters.audio` 请求有声视频 |
-| Seedance 2.0 | 支持 | 支持 | 支持 | 支持参考图、参考视频和参考音频 | 模型相关 |
-| Seedance 1.5 | 支持 | 支持 | 支持 | 建议使用首帧或首尾帧 | 依赖上游 |
-| 阿里 wan2.6 | 支持 | `i2v` 支持 | 依赖上游 | 依赖上游 | 依赖上游 |
-| Vidu | 支持 | 支持 | 支持 | 支持 | 依赖上游 |
-| Kling | 支持 | 支持 | 当前不建议作为标准能力承诺 | 不建议 | 支持 |
-| Hailuo | 支持 | 支持 | 不建议 | 不建议 | 依赖上游 |
 
 ## 常见 `model` 值速查
 
-下面这张表补充前端模型描述和渠道模型映射里常见的具体 `model` 值，便于直接复制到请求体中。
+从表中复制完整的 `model` 值，并按对应系列的文档填写请求参数。
 
 | `model` | 归属 | 说明 |
 | --- | --- | --- |
+| `seedance-2.6` | [Seedance 2.6](./seedance-series/seedance-2-6) | 720p、1080p、4K，支持编辑和延长 |
+| `seedance-2.6-flash` | [Seedance 2.6 Flash](./seedance-series/seedance-2-6) | 720p、1080p，支持编辑和延长 |
+| `seedance-2.5` | [Seedance 2.5](./seedance-series/seedance-2-5) | 480p、720p、1080p、4K，支持编辑、延长和 480p 样片，不能传 `duration: -1` |
+| `seedance-2.5-flash` | [Seedance 2.5 Flash](./seedance-series/seedance-2-5) | 480p、720p，支持编辑和自动时长，不支持延长 |
+| `seedance-2.0` | [Seedance 2.0](./seedance-series/seedance-2-0) | 480p、720p、1080p、4K，4–15 秒 |
+| `seedance-2.0-fast` | [Seedance 2.0 Fast](./seedance-series/seedance-2-0) | 480p、720p，4–15 秒 |
+| `seedance-2.0-mini` | [Seedance 2.0 Mini](./seedance-series/seedance-2-0) | 480p、720p，普通 4–15 秒，带参考视频 5–15 秒 |
+| `doubao-seedance-2-0-260128` | Seedance 2.0 | Seedance 2.0 标准档位；支持 JSON URL 字段。 |
+| `doubao-seedance-2-0-fast-260128` | Seedance 2.0 | Seedance 2.0 fast 档位；适合更快提交的视频任务。 |
+| `doubao-seedance-1-5-pro_480p` | Seedance 1.5 | Seedance 1.5 480p；multipart 请求；`seconds` 范围 `4` 到 `11`；首尾帧图片 URL 使用 `first_frame_image` / `last_frame_image` 传入。 |
+| `doubao-seedance-1-5-pro_720p` | Seedance 1.5 | Seedance 1.5 720p；multipart 请求；`size` 传宽高比。 |
+| `doubao-seedance-1-5-pro_1080p` | Seedance 1.5 | Seedance 1.5 1080p；multipart 请求；适合需要更高清晰度的任务。 |
 | `manxue-2.6-mai-720p`、`manxue-2.6-mai-1080p`、`manxue-2.6-mai-4k` | [MAI 2.6 标准版](/api-reference/videos/manxue-mai/mai-2-6) | 支持编辑、延长，可按首条参考视频匹配时长 |
 | `manxue-2.6-mai-flash-720p`、`manxue-2.6-mai-flash-1080p` | [MAI 2.6 Flash](/api-reference/videos/manxue-mai/mai-2-6) | 支持编辑和延长，最高 1080p |
 | `manxue-2.5-mai-480p`、`manxue-2.5-mai-720p`、`manxue-2.5-mai-1080p`、`manxue-2.5-mai-4k` | [MAI 2.5 标准版](/api-reference/videos/manxue-mai/mai-2-5) | 支持编辑和延长，仅 480p 可用样片 |
@@ -318,37 +253,21 @@ description: 汇总当前视频模型系列的推荐入口、生成模式、参�
 | `mini-2.0` | mini-2.0 | JSON 请求；`duration` 支持 `4` 到 `15` 秒；`ratio` 仅支持 `16:9` / `9:16`；`resolution` 固定为 `480p`；参考图通过可选的 `images` 数组传入，最多 `9` 张。 |
 | `wan3.0-video` | Wan 3.0 | 通义万相 Wan 3.0 标准版；JSON 请求；`seconds` 支持 `2` 到 `30` 秒；`size` 支持 `480P`、`720P`、`1080P`；支持首帧、首尾帧、多图参考、参考视频和参考音频。 |
 | `wan3.0-video-prime` | Wan 3.0 | 通义万相 Wan 3.0 优速版；参数格式与 `wan3.0-video` 一致，适合需要更快端到端处理的任务。 |
-| `doubao-seedance-2-0-260128` | Seedance 2.0 | Seedance 2.0 标准档位；支持 JSON URL 字段。 |
-| `doubao-seedance-2-0-fast-260128` | Seedance 2.0 | Seedance 2.0 fast 档位；适合更快提交的视频任务。 |
-| `doubao-seedance-1-5-pro_480p` | Seedance 1.5 | Seedance 1.5 480p；multipart 请求；`seconds` 范围 `4` 到 `11`；首尾帧图片 URL 使用 `first_frame_image` / `last_frame_image` 传入。 |
-| `doubao-seedance-1-5-pro_720p` | Seedance 1.5 | Seedance 1.5 720p；multipart 请求；`size` 传宽高比。 |
-| `doubao-seedance-1-5-pro_1080p` | Seedance 1.5 | Seedance 1.5 1080p；multipart 请求；适合需要更高清晰度的任务。 |
-| `wan2.6-t2v:1280*720` | 阿里 wan2.6 | 阿里万象 wan2.6 文生视频；常见字段 `prompt` / `size` / `seconds`；该条目对应 `1280*720` 低价档位。 |
-| `wan2.6-t2v:1920*1080` | 阿里 wan2.6 | 阿里万象 wan2.6 文生视频；常见字段 `prompt` / `size` / `seconds`；该条目对应 `1920*1080` 高价档位。 |
-| `wan2.6-i2v:1280*720` | 阿里 wan2.6 | 阿里万象 wan2.6 图生视频；常见字段 `prompt` / `size` / `seconds`；支持首帧生视频；该条目对应 `1280*720` 低价档位。 |
-| `wan2.6-i2v:1920*1080` | 阿里 wan2.6 | 阿里万象 wan2.6 图生视频；常见字段 `prompt` / `size` / `seconds`；支持首帧生视频；该条目对应 `1920*1080` 高价档位。 |
-| `Vidu-q3-pro` | 国产视频模型 | Vidu q3-pro（基础模型）。 |
-| `Vidu-q3-turbo` | 国产视频模型 | Vidu q3-turbo（基础模型）。 |
-| `Kling-3.0` | 国产视频模型 | 可灵 3.0（基础模型）。 |
-| `Kling-3.0-Omni` | 国产视频模型 | 可灵 3.0 Omni（基础模型）。 |
 | `omni-fast` | Omni | 文生视频、首帧图生视频、首尾帧和多参考图视频；JSON 请求；参考图最多 5 张；时长 4 到 30 秒。 |
 | `omni-fast-v2v` | Omni | 在 `omni-fast` 基础上额外支持参考视频编辑或延长；参考视频字段为 `video` / `video_url` / `input_video`，最大 15MB。 |
 | `grok-imagine-video` | Grok Imagine | Grok Imagine Video；JSON 请求；`seconds` 支持 `4` 到 `15` 秒；单图传 `image`，多图传 `images`，参考图最多 `7` 张；`resolution` 支持 `480P` / `720P`；`prompt` 最多 `4096` 个字符。 |
 | `grok-imagine-video-1.5-preview` | Grok Imagine | Grok Imagine 1.5 Preview；JSON 请求；`seconds` 支持 `4` 到 `15` 秒；使用 `images` 传参考图，最多 `7` 张；`resolution` 支持 `480P` / `720P`；`prompt` 最多 `4096` 个字符。 |
 | `MiniMax-H3` | MiniMax H3 | JSON `content[]` 请求；固定 `768P`；`duration` 支持 `1` 到 `15` 秒；支持文生、关键帧和图片/视频/音频参考。 |
-| `Hailuo-2.3` | 国产视频模型 | 海螺 2.3（基础模型）。 |
-| `Hailuo-2.3-fast` | 国产视频模型 | 海螺 2.3 fast（基础模型）。 |
 
 ## 推荐阅读
 
-1. [manxue 分组与媒体参数](/api-reference/videos/manxue/overview)
-2. [MAGI-2 视频概览](/api-reference/videos/magi-2/overview)
-3. [muse-video 系列概览](/api-reference/videos/muse/overview)
-4. [Grok 视频概览](/api-reference/videos/grok/overview)
-5. [MiniMax H3 视频概览](/api-reference/videos/minimax-h3/overview)
-6. [mini-2.0 视频概览](/api-reference/videos/mini-2.0/overview)
-7. [Wan 3.0 视频概览](/api-reference/videos/wan3/overview)
-8. [Omni 视频模型概览](/api-reference/videos/omni/overview)
-9. [Veo 视频概览](/api-reference/videos/veo/overview)
+1. [Seedance 系列选型与能力对照](./seedance-series/overview)
+2. [manxue 分组与媒体参数](/api-reference/videos/manxue/overview)
+3. [MAGI-2 视频概览](/api-reference/videos/magi-2/overview)
+4. [muse-video 系列概览](/api-reference/videos/muse/overview)
+5. [Grok 视频概览](/api-reference/videos/grok/overview)
+6. [MiniMax H3 视频概览](/api-reference/videos/minimax-h3/overview)
+7. [mini-2.0 视频概览](/api-reference/videos/mini-2.0/overview)
+8. [Wan 3.0 视频概览](/api-reference/videos/wan3/overview)
+9. [Omni 视频模型概览](/api-reference/videos/omni/overview)
 10. 如果你要做图生视频，先确认目标模型需要的是 `parts`、`image`、`images`、`input_reference`、`referenceImages` 还是 `first_frame_image` / `last_frame_image`。
-11. 如果你明确是 Kling 官方格式接入，再看 `/kling/v1/videos/*` 这一组路由。

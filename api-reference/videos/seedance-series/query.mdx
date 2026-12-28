@@ -1,0 +1,190 @@
+---
+title: Seedance 系列任务查询与下载
+sidebarTitle: 任务查询与下载
+description: 查询 Seedance 异步视频任务的进度和结果，下载成片、检查用量并处理尾帧缺失或音轨问题。
+api: "GET /v1/videos/{task_id}"
+---
+
+七个 `seedance-*` 型号共用此接口。把 `task_seedance_001` 换成[创建任务](./generation)返回的 `id` 或 `task_id`，使用创建时的 API Key 查询。
+
+```http
+GET /v1/videos/{task_id}
+Authorization: Bearer YOUR_API_KEY
+```
+
+<ParamField path="task_id" type="string" required>
+完整任务 ID。无需附加模型名或分辨率。
+</ParamField>
+
+<RequestExample>
+
+```bash cURL
+curl -sS https://td.geeknow.ai/v1/videos/task_seedance_001 \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+```javascript JavaScript
+const id = "task_seedance_001"
+const response = await fetch(
+  "https://td.geeknow.ai/v1/videos/" + encodeURIComponent(id),
+  { headers: { Authorization: "Bearer YOUR_API_KEY" } },
+)
+if (!response.ok) throw new Error(await response.text())
+const task = await response.json()
+console.log(task.status, task.video_url, task.error?.message)
+```
+
+</RequestExample>
+
+## 判断任务状态
+
+HTTP 请求成功后检查 `status`。`progress` 是展示用的百分比，判断完成请以状态为准。
+
+| `status` | 含义 | 下一步 |
+| --- | --- | --- |
+| `queued` | 排队中 | 等待 5–10 秒再查 |
+| `in_progress` | 生成中 | 继续查询原任务，设置等待上限 |
+| `completed` | 生成完成 | 停止轮询并下载成片 |
+| `failed` | 生成失败 | 停止轮询，读取 `error.message` |
+| `unknown` | 暂时无法识别状态 | 保留 ID 稍后复查，持续异常时联系支持 |
+
+<ResponseExample>
+
+```json 生成中
+{
+  "id": "task_seedance_001",
+  "task_id": "task_seedance_001",
+  "object": "video",
+  "model": "seedance-2.0-mini",
+  "status": "in_progress",
+  "progress": 45
+}
+```
+
+```json 已完成
+{
+  "id": "task_seedance_001",
+  "task_id": "task_seedance_001",
+  "object": "video",
+  "model": "seedance-2.0-mini",
+  "status": "completed",
+  "progress": 100,
+  "seconds": 4,
+  "duration": 4,
+  "resolution": "480p",
+  "usage": {
+    "output_video_duration": 4,
+    "billing_seconds": 4,
+    "seconds": 4
+  },
+  "video_url": "https://example.com/results/plane.mp4"
+}
+```
+
+```json 失败
+{
+  "id": "task_seedance_002",
+  "task_id": "task_seedance_002",
+  "object": "video",
+  "model": "seedance-2.6",
+  "status": "failed",
+  "progress": 0,
+  "error": {
+    "code": "video_generation_failed",
+    "message": "参考视频无法下载"
+  }
+}
+```
+
+</ResponseExample>
+
+## 读取结果
+
+| 字段 | 说明 |
+| --- | --- |
+| `video_url` | 成片直链，生成完成后请及时下载 |
+| `last_frame_url` | 可选的尾帧图片地址。即使请求了 `return_last_frame: true` 也可能缺少此字段 |
+| `resolution` | 返回的分辨率档位。实际像素尺寸请以下载的文件为准 |
+| `seconds`、`duration` | 返回的时长字段，按实际响应读取 |
+| `usage` | 可选用量信息。若提供，`output_video_duration` 表示输出时长，`billing_seconds` 表示计费秒数。参考视频时长不额外累计，详见[时长与用量](./overview) |
+
+## 下载成片
+
+可以使用本站的内容接口，也可直接下载响应中的 `video_url`。将示例中的任务 ID 或 `example.com` 链接换成实际值。
+
+<CodeGroup>
+
+```bash 本站内容接口
+curl -fL "https://td.geeknow.ai/v1/videos/task_seedance_001/content" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -o result.mp4
+```
+
+```bash 公网直链
+curl -fL "https://example.com/results/plane.mp4" -o result.mp4
+```
+
+</CodeGroup>
+
+<Warning>
+本站查询和内容接口需要密钥。访问 `video_url` 或 `last_frame_url` 公网直链时不要携带 `Authorization` 请求头。请勿公开带签名的结果链接。
+</Warning>
+
+## Python 轮询并保存视频
+
+安装 `requests` 后替换密钥和任务 ID。示例每隔 5 秒查询一次，最多查询 60 次。等待超时后可继续使用原 ID，不必重新生成。
+
+```python
+import time
+from urllib.parse import quote
+
+import requests
+
+task_id = "task_seedance_001"
+url = "https://td.geeknow.ai/v1/videos/" + quote(task_id, safe="")
+headers = {"Authorization": "Bearer YOUR_API_KEY"}
+
+for attempt in range(60):
+    response = requests.get(url, headers=headers, timeout=30)
+    response.raise_for_status()
+    task = response.json()
+    status = task["status"]
+    if status == "completed":
+        with requests.get(url + "/content", headers=headers, stream=True, timeout=120) as media:
+            media.raise_for_status()
+            with open("result.mp4", "wb") as output:
+                for chunk in media.iter_content(1024 * 1024):
+                    output.write(chunk)
+        break
+    if status == "failed":
+        raise RuntimeError((task.get("error") or {}).get("message") or "视频生成失败")
+    if status not in ("queued", "in_progress"):
+        raise RuntimeError(f"任务 {task_id} 状态异常，请稍后复查")
+    if attempt < 59:
+        time.sleep(5)
+else:
+    raise TimeoutError(f"等待超时，请继续查询任务 {task_id}")
+```
+
+## 下载后处理声音与尾帧
+
+如果 `generate_audio: false` 的成片仍有声音，或需要尾帧但响应中没有 `last_frame_url`，可安装 FFmpeg，按需对下载的 `result.mp4` 执行以下命令。两条命令都会保留原文件。
+
+<CodeGroup>
+
+```bash 移除音轨并保留原视频流
+ffmpeg -i result.mp4 -map 0:v:0 -c:v copy -an silent.mp4
+```
+
+```bash 保存最后一帧
+ffmpeg -sseof -2 -i result.mp4 -map 0:v:0 -fps_mode passthrough -update 1 last-frame.png
+```
+
+</CodeGroup>
+
+## 常见问题
+
+- **查询遇到 `401`、`403` 或找不到任务**。确认 ID 完整，并检查密钥和服务地址是否与创建任务时一致。
+- **遇到 `429` 或网络超时**。延长轮询间隔，保留原 ID 继续查询。
+- **任务完成但没有链接**。使用原 ID 再查一次并尝试内容接口。仍无法下载时请保留 ID 联系支持。
+- **任务失败**。根据 `error.message` 检查素材直链、时长和型号限制，参见 [2.6](./seedance-2-6)、[2.5](./seedance-2-5)、[2.0](./seedance-2-0)。

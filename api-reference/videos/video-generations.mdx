@@ -21,6 +21,8 @@ POST /v1/video/generations
 
 ## 请求示例
 
+以下示例使用 [manxue AP](./manxue-ap/generation) 的 `manxue-2.5-ap-1`，该型号的输出时长固定为 30 秒。
+
 <CodeGroup>
 
 ```bash
@@ -28,13 +30,11 @@ curl -X POST https://td.geeknow.ai/v1/video/generations \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "kling-v1",
+    "model": "manxue-2.5-ap-1",
     "prompt": "一只金毛犬在海滩上奔跑，镜头平滑跟随",
-    "duration": 5,
-    "size": "1280x720",
-    "metadata": {
-      "style": "cinematic"
-    }
+    "duration": 30,
+    "aspect_ratio": "16:9",
+    "resolution": "720p"
   }'
 ```
 
@@ -48,11 +48,11 @@ resp = requests.post(
         "Content-Type": "application/json",
     },
     json={
-        "model": "kling-v1",
+        "model": "manxue-2.5-ap-1",
         "prompt": "一只金毛犬在海滩上奔跑，镜头平滑跟随",
-        "duration": 5,
-        "size": "1280x720",
-        "metadata": {"style": "cinematic"},
+        "duration": 30,
+        "aspect_ratio": "16:9",
+        "resolution": "720p",
     },
     timeout=60,
 )
@@ -67,11 +67,11 @@ const response = await fetch("https://td.geeknow.ai/v1/video/generations", {
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    model: "kling-v1",
+    model: "manxue-2.5-ap-1",
     prompt: "一只金毛犬在海滩上奔跑，镜头平滑跟随",
-    duration: 5,
-    size: "1280x720",
-    metadata: { style: "cinematic" },
+    duration: 30,
+    aspect_ratio: "16:9",
+    resolution: "720p",
   }),
 });
 
@@ -89,7 +89,7 @@ console.log(await response.json());
   "id": "video_task_abc123",
   "task_id": "video_task_abc123",
   "object": "video",
-  "model": "kling-v1",
+  "model": "manxue-2.5-ap-1",
   "status": "queued",
   "progress": 0,
   "created_at": 1735689600
@@ -159,7 +159,7 @@ Authorization: Bearer YOUR_API_KEY
 ## Body
 
 <ParamField body="model" type="string" required>
-计费和分发使用的模型名，例如 `kling-v1`、`sora-2`、`veo-3`。最终是否可用取决于当前 Token 所属分组和渠道配置。
+完整型号，例如 `manxue-2.5-ap-1`。请通过[模型列表](../texts/models)确认当前密钥可用的型号。
 </ParamField>
 
 <ParamField body="prompt" type="string">
@@ -225,23 +225,29 @@ curl -X POST https://td.geeknow.ai/v1/video/generations \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "veo-3",
+    "model": "manxue-2.5-ap-1",
     "prompt": "一辆红色跑车在雨夜城市中穿行",
-    "seconds": "5"
+    "duration": 30,
+    "aspect_ratio": "16:9",
+    "resolution": "720p"
   }'
 ```
 
 ### 图生视频
+
+请将 `first_frame` 替换为可公开访问的图片地址。
 
 ```bash
 curl -X POST https://td.geeknow.ai/v1/video/generations \
   -H "Authorization: Bearer YOUR_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "kling-v1",
+    "model": "manxue-2.5-ap-1",
     "prompt": "让人物微笑并挥手",
-    "image": "https://.../portrait.png",
-    "duration": 5
+    "first_frame": "https://example.com/portrait.png",
+    "duration": 30,
+    "aspect_ratio": "16:9",
+    "resolution": "720p"
   }'
 ```
 

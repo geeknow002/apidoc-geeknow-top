@@ -1,0 +1,58 @@
+---
+title: Seedance 系列视频生成
+sidebarTitle: 选型与能力对照
+description: 对比 Seedance 2.6、2.5、2.0 共 7 个型号的分辨率、时长、素材数量及视频编辑能力。
+---
+
+使用 `seedance-*` 型号时，`model` 选模型，`resolution` 选分辨率。比如用 `seedance-2.6-flash` 生成 720p 和 1080p 两个版本，只需修改 `resolution`，模型名保持不变。
+
+<CardGroup cols={2}>
+  <Card title="创建第一个视频" icon="clapperboard" href="/api-reference/videos/seedance-series/generation">
+    用 2.0 Mini 生成 4 秒短片，查看 cURL、Python 和 JavaScript 示例。
+  </Card>
+  <Card title="查询任务与下载" icon="download" href="/api-reference/videos/seedance-series/query">
+    用任务 ID 查询进度、处理失败并保存 MP4。
+  </Card>
+</CardGroup>
+
+## 选择型号
+
+点击模型名查看该版本的请求示例。所有型号均可使用文字、首帧、首尾帧或多种参考素材生成视频。普通任务默认 `720p`、5 秒。
+
+| `model` | 可选 `resolution` | 指定时长 | 编辑 / 延长 | 自动时长 |
+| --- | --- | --- | --- | --- |
+| [`seedance-2.6`](./seedance-2-6) | `720p`、`1080p`、`4k` | 4–30 秒 | 均支持 | 支持 |
+| [`seedance-2.6-flash`](./seedance-2-6) | `720p`、`1080p` | 4–30 秒 | 均支持 | 支持 |
+| [`seedance-2.5`](./seedance-2-5) | `480p`、`720p`、`1080p`、`4k` | 4–30 秒 | 均支持 | 不支持 |
+| [`seedance-2.5-flash`](./seedance-2-5) | `480p`、`720p` | 4–30 秒 | 仅编辑 | 支持 |
+| [`seedance-2.0`](./seedance-2-0) | `480p`、`720p`、`1080p`、`4k` | 4–15 秒 | 均不支持 | 支持 |
+| [`seedance-2.0-fast`](./seedance-2-0) | `480p`、`720p` | 4–15 秒 | 均不支持 | 支持 |
+| [`seedance-2.0-mini`](./seedance-2-0) | `480p`、`720p` | 4–15 秒，带参考视频最短 5 秒 | 均不支持 | 支持 |
+
+- **参考生成**可以借用素材的构图、动作或运镜。**编辑**使用 `edit` 修改原片内容。**延长**使用 `extend` 从原片结尾继续生成，`duration` 填新增秒数。
+- **自动时长**用 `duration: -1` 匹配第一段参考视频的时长。必须提供参考视频，且不能用于延长。
+- **预览样片**仅适用于 [2.5 标准版](./seedance-2-5)，用 `draft: true` 生成 480p 样片。
+
+<Note>
+先通过[模型列表](/api-reference/texts/models)确认当前密钥可用的完整型号。若名称以 `doubao-seedance-` 开头，请查看 [Doubao 2.0](../seedance-2/overview) 或 [1.5](../seedance/overview)。若名称类似 `manxue-2.6-mai-720p`，请使用 [manxue MAI](../manxue-mai/overview) 对应的参数。
+</Note>
+
+## 单次请求的参考素材上限
+
+| 型号 | 参考图片 | 参考视频 | 参考音频 |
+| --- | --- | --- | --- |
+| 2.6 标准版、2.5 标准版 | 30 张 | 10 段 | 10 段 |
+| 2.6 Flash | 10 张 | 5 段 | 5 段 |
+| 2.5 Flash，未传参考视频 | 30 张 | 0 段 | 10 段 |
+| 2.5 Flash，已传参考视频 | 10 张 | 5 段 | 5 段 |
+| 2.0 标准版、Fast、Mini | 9 张 | 3 段 | 3 段 |
+
+首尾帧各限一张，尾帧必须搭配首帧。使用首尾帧时，所有型号都不能同时传参考图片，2.6 也不能传参考视频和参考音频。详见[素材写法](./generation)。
+
+## 时长与用量
+
+按输出视频的秒数计费。参考视频本身的时长不叠加。例如，参考 8 秒原片生成 5 秒视频，计费时长为 5 秒。2.5 标准版和 2.6 两款型号区分普通与带参考视频的单价，只有图片或音频时按普通档计算。具体单价以账户适用的定价为准。
+
+<Warning>
+选择自动时长时，2.0 系列按 15 秒预估，2.5 Flash 和 2.6 系列按 30 秒预估。完成后按返回的有效输出时长结算，未取得有效时长时保留预估值。需要控制费用时，建议明确填写秒数。
+</Warning>
