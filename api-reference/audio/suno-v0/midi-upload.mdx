@@ -1,0 +1,82 @@
+---
+title: Suno 上传 MIDI
+sidebarTitle: 上传 MIDI
+description: 上传 MIDI 素材并读取 midi_upload_id，用它引导歌曲生成。
+api: "POST /suno2api/v0/midi/uploads"
+---
+
+已有 MIDI 文件时，先通过本接口上传，再将结果交给[歌曲生成](./generation)。如果想从一段音频得到 MIDI 文件，使用[音频转 MIDI](./midi)。
+
+<RequestExample>
+
+```bash 文件 ID
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/midi/uploads" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "file_id": "66666666-6666-4666-8666-666666666666"
+  }'
+```
+
+```bash 公网 MIDI
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/midi/uploads" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "file_url": "https://example.com/audio/guide.mid"
+  }'
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField body="file_id" type="string">
+[文件入库](./files)就绪后返回的 `id`。与 `file_url` 必须且只能填一个。
+</ParamField>
+
+<ParamField body="file_url" type="string">
+公网 MIDI 文件地址，文件大小上限约 256 KiB。请替换示例地址，使用此方式时省略 `file_id`。
+</ParamField>
+
+## 响应示例
+
+<ResponseExample>
+
+```json 受理上传
+{
+  "task_id": "task_midi_upload_001",
+  "status": "submitted"
+}
+```
+
+```json 查询上传结果
+{
+  "task_id": "task_midi_upload_001",
+  "status": "complete",
+  "midi_upload": {
+    "midi_upload_id": "midi_demo"
+  }
+}
+```
+
+</ResponseExample>
+
+保存 `task_id`，每隔 3–5 秒[查询任务](./query)。`complete` 时取 `midi_upload.midi_upload_id`，将它作为歌曲请求中的 `midi_upload_id`。返回 `error` 时停止轮询，查看 `error` 字段。
+
+## 用 MIDI 生成歌曲
+
+推荐显式选择 `v6-wild`。将示例中的 `midi_demo` 换为上一步返回的值，提交给[生成歌曲](./generation)。
+
+```json 歌曲请求体
+{
+  "model": "v6-wild",
+  "midi_upload_id": "midi_demo",
+  "style": "warm piano, string quartet",
+  "instrumental": true
+}
+```
+
+## 常见问题
+
+文件 ID、上传任务 ID 和 MIDI 素材 ID 各有用途。若生成时提示找不到素材，请确认取的是已完成任务中的 `midi_upload.midi_upload_id`。

@@ -1,0 +1,101 @@
+---
+title: Suno 生成语音
+sidebarTitle: 生成语音
+description: 逐字朗读脚本或根据主题撰写口播并合成语音，选择配乐和音色。
+api: "POST /suno2api/v0/speech"
+---
+
+语音默认使用 `v6-mini`。已写好台词时用 `script`，希望自动撰稿时用 `prompt`。每次请求必须且只能选其中一种。
+
+<RequestExample>
+
+```bash 朗读脚本
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/speech" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "script": "早上好，下一站是海边书店。",
+    "style": "温暖自然，轻松的电台口吻",
+    "backing_music": false,
+    "controls": {
+      "variety": 1
+    }
+  }'
+```
+
+```bash 按主题创作
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/speech" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "为海边书店写一段十秒左右的开场白",
+    "backing_music": true
+  }'
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField body="script" type="string">
+按原文朗读。可同时指定 `style` 和 `negative_style`。
+</ParamField>
+
+<ParamField body="prompt" type="string">
+提供主题，由模型撰写口播。长度上限约 2947 个字符，开启配乐时上限更低。不能同时传风格字段。
+</ParamField>
+
+<ParamField body="style" type="string">
+朗读风格，仅限 `script` 模式。
+</ParamField>
+
+<ParamField body="negative_style" type="string">
+需要避开的风格，仅限 `script` 模式。
+</ParamField>
+
+<ParamField body="title" type="string">
+结果的显示标题。
+</ParamField>
+
+<ParamField body="backing_music" type="boolean">
+是否加入背景音乐，默认 `false`。
+</ParamField>
+
+<ParamField body="duration" type="integer">
+目标时长，单位为秒。实际时长可能有差异。
+</ParamField>
+
+<ParamField body="vocal_gender" type="string">
+人声偏好，可填 `male` 或 `female`。
+</ParamField>
+
+<ParamField body="voice_id" type="string">
+[已就绪的音色 ID](./voice-query)，优先于 `vocal_gender`。
+</ParamField>
+
+<ParamField body="controls" type="object">
+各项可独立省略，显式传 `0` 有效。`audio_influence`、`style_influence`、`weirdness` 范围为 0–1，`variety` 为 0–4 的整数。见[控制项含义](./generation#controls)。
+</ParamField>
+
+<ParamField body="idempotency_key" type="string">
+兼容字段，不能防止重复创建任务。收到任务 ID 后请查询原任务。
+</ParamField>
+
+## 响应示例
+
+<ResponseExample>
+
+```json 已受理
+{
+  "task_id": "task_speech_001",
+  "status": "submitted"
+}
+```
+
+</ResponseExample>
+
+保存 `task_id`，每隔 3–5 秒[查询任务](./query)。`complete` 时从 `clips[]` 选择片段，保存 `id` 和 `audio_url`，也可用片段 ID [指定格式下载](./download)。返回 `error` 时停止轮询，查看 `error` 字段。
+
+## 常见问题
+
+若返回 `400`，先检查是否同时提交或同时省略了 `script` 和 `prompt`。用 `prompt` 时移除两个风格字段。两种模式都不能传 `duration_guidance` 和 `duration_strict`。

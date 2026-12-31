@@ -1,0 +1,85 @@
+---
+title: Suno 从音频片段创建音色
+sidebarTitle: 片段创建音色
+description: 从已完成的音频片段提取人声，设置名称、语言、风格和截取范围。
+api: "POST /suno2api/v0/voices/from-audio"
+---
+
+选择本人或已获授权且含清晰人声的片段。将[任务结果](./query)中的 `clips[].id` 放进请求体的 `audio_id`。
+
+<RequestExample>
+
+```bash cURL
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/voices/from-audio" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "audio_id": "11111111-1111-4111-8111-111111111111",
+    "name": "清晨旁白",
+    "language": "zh",
+    "vocal_start_s": 5,
+    "vocal_end_s": 25
+  }'
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField body="audio_id" type="string" required>
+已完成的片段 ID。使用本地音频时先[上传为音频片段](./audio-upload)。
+</ParamField>
+
+<ParamField body="name" type="string" required>
+音色的显示名称。
+</ParamField>
+
+<ParamField body="description" type="string">
+音色说明。
+</ParamField>
+
+<ParamField body="style" type="string">
+音色风格描述。
+</ParamField>
+
+<ParamField body="language" type="string">
+语言短码，默认 `zh`，也可使用 `en`。
+</ParamField>
+
+<ParamField body="vocal_start_s" type="number">
+源录音中人声片段的起点，单位为秒，默认从开头开始。
+</ParamField>
+
+<ParamField body="vocal_end_s" type="number">
+截取终点，单位为秒。默认约截取前 30 秒。
+</ParamField>
+
+## 响应示例
+
+<ResponseExample>
+
+```json 已受理
+{
+  "task_id": "task_voice_from_audio_001",
+  "status": "submitted"
+}
+```
+
+```json 任务完成示意
+{
+  "task_id": "task_voice_from_audio_001",
+  "status": "complete",
+  "voice": {
+    "id": "voice_demo",
+    "status": "ready"
+  }
+}
+```
+
+</ResponseExample>
+
+保存 `task_id`，每隔 3–5 秒[查询任务](./query)。`complete` 时保存 `voice.id`，确认 `voice.status` 为 `ready` 后将其用作 `voice_id`。可通过[查询音色](./voice-query)确认状态。返回 `error` 时停止轮询，查看 `error` 字段。
+
+## 常见问题
+
+选取包含清晰人声的时间段。若找不到音频，请检查是否误传了 `task_id`、`file_id` 或文件 URL。只有人声样本和验证录音时可改用[录音创建音色](./voice-create)。

@@ -1,0 +1,49 @@
+---
+title: Suno 获取音频波形
+sidebarTitle: 获取音频波形
+description: 读取音频片段的波形数值点列，用于绘制播放器预览或进度条。
+api: "GET /suno2api/v0/audio/{clip_id}/waveform"
+---
+
+按片段 ID 同步读取波形。可以在播放器中按时间顺序绘制这些采样点。
+
+<RequestExample>
+
+```bash cURL
+curl -sS "https://td.geeknow.ai/suno2api/v0/audio/11111111-1111-4111-8111-111111111111/waveform" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField path="clip_id" type="string" required>
+使用已完成任务中所选片段的 `clips[].id`，替换示例 URL 里的 UUID。
+</ParamField>
+
+## 响应示例
+
+以下仅展示波形数值点列的一个片段。
+
+<ResponseExample>
+
+```json 点列节选
+[
+  0.02,
+  0.08,
+  0.31,
+  0.52,
+  0.43,
+  0.16,
+  0.06
+]
+```
+
+</ResponseExample>
+
+保留点的原始顺序。需要缩小预览宽度时，可将相邻点分组，选取每组的振幅峰值。
+
+## 常见问题
+
+波形点列用于绘图，无法直接作为音频文件播放。若需原音频，请使用[片段详情](./detail)或[下载音频](./download)。节拍位置见[音频分析](./analysis)。

@@ -1,0 +1,118 @@
+---
+title: Suno 使用录音创建音色
+sidebarTitle: 录音创建音色
+description: 提交人声样本、短语 ID 和本人朗读的验证录音，获取可用于唱歌和朗读的音色 ID。
+api: "POST /suno2api/v0/voices"
+---
+
+准备两段不同用途的录音。先准备人声样本，再[获取验证短语](./voice-phrase)，由本人在有效期内录下 `phrase_text`。下面的文件 ID、短语 ID 和链接均为占位值。
+
+| 录音 | 内容 | 文件限制 |
+| --- | --- | --- |
+| 人声样本 | 提供要提取的音色 | 建议 10–30 秒，最大 10 MB |
+| 验证录音 | 准确读出本次短语 | 不超过 30 秒，最大 10 MB |
+
+<RequestExample>
+
+```bash 入库文件
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/voices" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "我的旁白",
+    "phrase_id": "phrase_demo",
+    "file_id": "44444444-4444-4444-8444-444444444444",
+    "verification_file_id": "55555555-5555-4555-8555-555555555555"
+  }'
+```
+
+```bash 公网录音
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/voices" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "我的旁白",
+    "phrase_id": "phrase_demo",
+    "file_url": "https://example.com/audio/sample.wav",
+    "verification_file_url": "https://example.com/audio/verify.wav"
+  }'
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField body="phrase_id" type="string" required>
+与本次验证录音匹配的短语 ID，有效期约 1 分钟。
+</ParamField>
+
+<ParamField body="name" type="string" required>
+音色的显示名称。
+</ParamField>
+
+<ParamField body="file_id" type="string">
+[入库就绪](./file-query)的人声样本 ID。与 `file_url` 必须且只能传一个。
+</ParamField>
+
+<ParamField body="file_url" type="string">
+人声样本的公网文件地址。选择此方式时省略 `file_id`。
+</ParamField>
+
+<ParamField body="verification_file_id" type="string">
+验证录音的入库文件 ID。与 `verification_file_url` 必须且只能传一个。
+</ParamField>
+
+<ParamField body="verification_file_url" type="string">
+验证录音的公网文件地址。选择此方式时省略 `verification_file_id`。
+</ParamField>
+
+<ParamField body="description" type="string">
+音色说明。
+</ParamField>
+
+<ParamField body="user_input_styles" type="string">
+演唱风格标签。
+</ParamField>
+
+<ParamField body="singer_skill_level" type="string">
+演唱水平自评。
+</ParamField>
+
+<ParamField body="vocal_start_s" type="number">
+源录音中人声片段的起点，单位为秒，默认从开头开始。
+</ParamField>
+
+<ParamField body="vocal_end_s" type="number">
+截取终点，单位为秒。默认约截取前 30 秒。
+</ParamField>
+
+## 响应示例
+
+<ResponseExample>
+
+```json 已受理
+{
+  "task_id": "task_voice_create_001",
+  "status": "submitted"
+}
+```
+
+```json 任务完成示意
+{
+  "task_id": "task_voice_create_001",
+  "status": "complete",
+  "voice": {
+    "id": "voice_demo",
+    "status": "ready"
+  }
+}
+```
+
+</ResponseExample>
+
+保存 `task_id`，每隔 3–5 秒[查询任务](./query)。`complete` 时保存 `voice.id`，确认 `voice.status` 为 `ready` 后将其用作 `voice_id`。可通过[查询音色](./voice-query)确认状态。返回 `error` 时停止轮询，查看 `error` 字段。
+
+## 常见问题
+
+- `didnt_say_verification_phrase` 表示验证录音和短语不匹配。重新获取短语，逐字录制，并使用新短语 ID。
+- 提示文件来源有误时，分别检查样本和验证录音。两组都要提供，每组独立选择文件 ID 或链接。

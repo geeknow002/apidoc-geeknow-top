@@ -1,0 +1,101 @@
+---
+title: Suno 查询任务
+sidebarTitle: 查询任务
+description: 轮询生成、编辑、音色和上传任务，按结果类型读取音频片段、MIDI 文件或音色 ID。
+api: "GET /suno2api/v0/tasks/{task_id}"
+---
+
+使用提交时的 API Key 和原始 `task_id`，建议每隔 3–5 秒查询一次，设置等待上限。HTTP 请求成功后仍需检查响应中的 `status`。
+
+<RequestExample>
+
+```bash cURL
+curl -sS "https://td.geeknow.ai/suno2api/v0/tasks/task_song_001" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField path="task_id" type="string" required>
+[生成](./generation)、编辑、分轨、建音色、上传音频或上传 MIDI 返回的任务 ID。只需替换路径中的 ID，无需查询参数或请求体。
+</ParamField>
+
+<Note>
+[文件入库](./files)返回的 `task_id` 请交给[入库查询](./file-query)。WAV 导出若返回 `processing`，请重发原[下载请求](./download)。
+</Note>
+
+## 判断状态
+
+| `status` | 含义 | 下一步 |
+| --- | --- | --- |
+| `submitted` | 已受理 | 保存任务 ID |
+| `queued` | 排队中 | 等待后再查 |
+| `streaming` | 正在生成 | 继续查询，等待最终片段 |
+| `complete` | 成功 | 停止轮询，按操作类型读取结果 |
+| `error` | 失败 | 停止轮询，查看 `error` 并修正输入 |
+
+不必等到所有中间状态都出现。如果客户端等待超时，保存原 ID，稍后继续查询。
+
+## 响应示例
+
+<ResponseExample>
+
+```json 歌曲完成
+{
+  "task_id": "task_song_001",
+  "status": "complete",
+  "clips": [
+    {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "audio_url": "https://example.com/audio/take-1.mp3"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222222",
+      "audio_url": "https://example.com/audio/take-2.mp3"
+    }
+  ]
+}
+```
+
+```json 生成中
+{
+  "task_id": "task_song_001",
+  "status": "streaming"
+}
+```
+
+```json 失败
+{
+  "task_id": "task_full_song_001",
+  "status": "error",
+  "error": "Bad history."
+}
+```
+
+</ResponseExample>
+
+## 读取对应结果
+
+| 提交操作 | 成功字段 | 使用方式 |
+| --- | --- | --- |
+| 歌曲、音效、语音、音频上传和歌曲编辑 | `clips[].id`、`clips[].audio_url` | 选取需要的片段。用同一个元素的 `id` 编辑或导出，用 `audio_url` 下载 |
+| [分轨](./stems) | `clips[]` | 遍历所有返回的音轨并分别保存 |
+| [转 MIDI](./midi) | `midi.url` | 下载 `.mid` 文件 |
+| [上传 MIDI](./midi-upload) | `midi_upload.midi_upload_id` | 填入生成歌曲请求的 `midi_upload_id` |
+| [录音创建音色](./voice-create)、[片段创建音色](./voice-from-audio) | `voice.id`、`voice.status` | 音色为 `ready` 后使用 `voice.id`，或[查询音色](./voice-query)确认 |
+
+## 保存音频
+
+将示例地址换成实际返回的完整 `audio_url`。访问文件直链时不要发送 Geeknow API Key。需要导出指定格式时，改用[下载音频](./download)。
+
+```bash 下载所选片段
+curl -fL "https://example.com/audio/take-1.mp3" -o take-1.mp3
+```
+
+## 常见问题
+
+- 查不到任务时，核对提交接口和 ID。请勿用 `clips[].id`、文件 `id` 或[旧版 Suno](../suno) 的 `data` 查询。
+- 若 `complete` 时没有 `clips`，先核对操作类型。MIDI 和音色分别有自己的结果对象。
+- 认证失败时检查 `Authorization: Bearer YOUR_API_KEY`，确认使用提交任务时的密钥。

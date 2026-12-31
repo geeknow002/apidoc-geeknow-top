@@ -1,0 +1,79 @@
+---
+title: Suno 生成音效
+sidebarTitle: 生成音效
+description: 描述环境声或短音效，可指定调性、节拍速度及是否无缝循环。
+api: "POST /suno2api/v0/sounds"
+---
+
+用 `description` 描述声源、空间和远近关系。需要循环播放的环境底噪可设置 `loop: true`。
+
+<RequestExample>
+
+```bash 环境声
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/sounds" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "description": "窗外小雨落在瓦片上，远处偶尔传来一声车铃",
+    "loop": true
+  }'
+```
+
+```bash 节奏循环
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/sounds" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "description": "轻巧的木块敲击声，带微弱的低音共鸣",
+    "tempo": 96,
+    "key": "C",
+    "loop": true
+  }'
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField body="description" type="string" required>
+要生成的音效描述。
+</ParamField>
+
+<ParamField body="title" type="string">
+显示标题。省略时沿用 `description`。
+</ParamField>
+
+<ParamField body="key" type="string">
+调性。
+</ParamField>
+
+<ParamField body="tempo" type="integer">
+速度，单位为 BPM（每分钟拍数）。
+</ParamField>
+
+<ParamField body="loop" type="boolean">
+是否生成适合无缝循环的音效。
+</ParamField>
+
+<ParamField body="idempotency_key" type="string">
+兼容字段，不能防止重复创建任务。收到任务 ID 后请查询原任务。
+</ParamField>
+
+## 响应示例
+
+<ResponseExample>
+
+```json 已受理
+{
+  "task_id": "task_sounds_001",
+  "status": "submitted"
+}
+```
+
+</ResponseExample>
+
+保存 `task_id`，每隔 3–5 秒[查询任务](./query)。`complete` 时从 `clips[]` 选择片段，保存 `id` 和 `audio_url`，也可用片段 ID [指定格式下载](./download)。返回 `error` 时停止轮询，查看 `error` 字段。
+
+## 常见问题
+
+音效描述使用 `description`，仅传 `title` 或 `prompt` 会缺少必填项。若要生成朗读内容，请用[语音生成](./speech)。

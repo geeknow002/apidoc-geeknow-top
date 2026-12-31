@@ -1,0 +1,48 @@
+---
+title: Suno 分析音频节拍
+sidebarTitle: 分析音频节拍
+description: 获取片段的每分钟拍数和节拍位置，辅助制作节奏标记。
+api: "GET /suno2api/v0/audio/{clip_id}/analysis"
+---
+
+用[任务结果](./query)中的音频片段 ID 查询节拍。结果随本次请求返回，无需轮询。
+
+<RequestExample>
+
+```bash cURL
+curl -sS "https://td.geeknow.ai/suno2api/v0/audio/11111111-1111-4111-8111-111111111111/analysis" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField path="clip_id" type="string" required>
+使用已完成任务中所选片段的 `clips[].id`，替换示例 URL 里的 UUID。
+</ParamField>
+
+## 响应示例
+
+<ResponseExample>
+
+```json 分析结果节选
+{
+  "bpm": 120,
+  "beats": [
+    0,
+    0.5,
+    1,
+    1.5,
+    2
+  ]
+}
+```
+
+</ResponseExample>
+
+`bpm` 表示估计的每分钟拍数。`beats` 是节拍位置序列。制作节奏标记时保留实际返回的点列，避免使用固定 BPM 推算所有节拍。
+
+## 常见问题
+
+查不到分析结果时，请先[查询音频详情](./detail)核对片段。歌词中的字词位置请用[逐词时间轴](./lyrics-alignment)，展示振幅变化请用[音频波形](./waveform)。

@@ -1,0 +1,37 @@
+---
+title: 音频模型支持矩阵
+description: 按输入素材和目标选择 Suno v0 型号，区分普通生成、语音、MIDI 和已有音频协议。
+---
+
+## 模型总表
+
+| 系列 | 常用型号 | 创建入口 | 结果 |
+| --- | --- | --- | --- |
+| [Suno v0](./suno-v0/overview) | `v6`、`v6-mini`、`v6-wild`、Chirp 系列 | [歌曲](./suno-v0/generation)、[语音](./suno-v0/speech) | 保存 `task_id`，完成后读取 `clips[]` |
+| [旧版 Suno](./suno) | `chirp-v3-5`、`chirp-v4` | `POST /suno/submit/{action}`，用 `mv` 选版本 | 用提交响应的 `data` 查询 `/suno/fetch/{id}` |
+| [OpenAI 音频兼容](./audio) | `whisper-1`、`tts-1`、`tts-1-hd` | `/v1/audio/*` | 直接返回转写或翻译结果、合成音频 |
+
+## Suno v0 型号
+
+在支持选择型号的接口中使用 `model`。歌曲和语音的默认值不同，音效、分轨和音频分析无需指定型号。
+
+| `model` | 适用场景 | 参数选择 |
+| --- | --- | --- |
+| `v6` | [生成歌曲](./suno-v0/generation)、[翻唱](./suno-v0/covers)、[续写](./suno-v0/extensions) | 这些接口的常规默认型号 |
+| `v6-mini` | 轻量生成，[语音](./suno-v0/speech)的默认型号 | 口播用 `script`，按主题生成用 `prompt` |
+| `v6-wild` | 实验性创作，推荐用于 [MIDI 引导](./suno-v0/midi-upload) | 生成歌曲时传 `midi_upload_id`，可显式指定该型号 |
+| `chirp-v5`、`chirp-v4-5`、`chirp-v4`、`chirp-v3-5` | 沿用 Chirp 型号生成歌曲 | 在[歌曲请求](./suno-v0/generation)的 `model` 中填完整名称 |
+
+## Suno v0 能力对照
+
+| 目标 | 最少需要准备 | 结果或后续操作 |
+| --- | --- | --- |
+| [歌曲或纯音乐](./suno-v0/generation) | `description`，或自定义 `lyrics` / `style` | 用 `clips[].id` 编辑，用 `clips[].audio_url` 获取音频 |
+| [音效](./suno-v0/sounds) / [语音](./suno-v0/speech) | 音效用 `description`，语音选 `script` 或 `prompt` | [查询任务](./suno-v0/query)获取 `clips[]` |
+| [翻唱](./suno-v0/covers) / [混音](./suno-v0/mashups) | 一个片段，混音另需 `additional_audio_id` | 生成新片段 |
+| [续写](./suno-v0/extensions) / [局部重绘](./suno-v0/infill) | 片段和续写起点，或重绘起止时间 | 可以用续写所得片段[拼接整曲](./suno-v0/full-song) |
+| [分轨](./suno-v0/stems) / [转 MIDI](./suno-v0/midi) | 片段，分轨另选 `mode` | 分轨读取 `clips[]`，MIDI 读取 `midi.url` |
+| [音频上传](./suno-v0/audio-upload) / [MIDI 上传](./suno-v0/midi-upload) | 任一来源，`file_id` 或 `file_url` | 音频片段用于编辑，`midi_upload.midi_upload_id` 用于生成 |
+| [建立音色](./suno-v0/voice-create) | 样本和验证录音，或[已有片段](./suno-v0/voice-from-audio) | 音色就绪后将 ID 传给支持 `voice_id` 的接口 |
+
+[音频系列概览](./overview) · [Suno 接口目录](./suno-v0/overview) · [任务状态与结果字段](./suno-v0/query)

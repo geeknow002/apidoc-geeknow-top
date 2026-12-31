@@ -13,5 +13,9 @@ description: 汇总任务查询与结果获取接口。
 | `GET` | `/v1/images/tasks/{task_id}` | [Seedream 图像任务查询与下载](/api-reference/images/seedream/query) |
 | `GET` | `/v1/videos/{task_id}` | 视频任务查询 |
 | `GET` | `/v1/videos/{task_id}/content` | 视频结果代理下载 |
-| `GET` | `/suno/fetch/{id}` | Suno 单任务查询 |
-| `POST` | `/suno/fetch` | Suno 批量查询 |
+| `GET` | `/suno2api/v0/tasks/{task_id}` | [Suno v0 生成、编辑、素材上传和音色任务](../audio/suno-v0/query) |
+| `GET` | `/suno2api/v0/files/{task_id}` | [Suno v0 文件入库进度](../audio/suno-v0/file-query) |
+| `GET` | `/suno/fetch/{id}` | [Suno 旧版单任务查询](../audio/suno) |
+| `POST` | `/suno/fetch` | [Suno 旧版批量查询](../audio/suno) |
+
+Suno v0 的两类查询均需 Bearer 鉴权。生成任务完成时返回 `complete`，文件入库完成时返回 `ready`。[导出 WAV](../audio/suno-v0/download) 时如果返回 `processing`，请稍后重复原下载请求。

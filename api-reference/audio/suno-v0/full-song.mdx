@@ -1,0 +1,52 @@
+---
+title: Suno 拼接整曲
+sidebarTitle: 拼接整曲
+description: 将原曲与续写结果合成完整歌曲，处理选错片段导致的 Bad history 错误。
+api: "POST /suno2api/v0/audio/{clip_id}/full-song"
+---
+
+先[续写歌曲](./extensions)，等续写任务完成后，在 `clips[]` 中选取要拼接的新片段。即使不传可选字段，也需要发送 `{}`。
+
+<RequestExample>
+
+```bash cURL
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/audio/33333333-3333-4333-8333-333333333333/full-song" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField path="clip_id" type="string" required>
+续写任务完成后返回的 `clips[].id`。示例沿用[续写结果](./extensions)中的新 ID。
+</ParamField>
+
+<ParamField body="is_infill" type="boolean">
+拼接[局部重绘](./infill)产生的候选片段时可传 `true`。普通续写拼接可省略。
+</ParamField>
+
+<ParamField body="idempotency_key" type="string">
+兼容字段，不能防止重复创建任务。收到任务 ID 后请查询原任务。
+</ParamField>
+
+## 响应示例
+
+<ResponseExample>
+
+```json 已受理
+{
+  "task_id": "task_full_song_001",
+  "status": "submitted"
+}
+```
+
+</ResponseExample>
+
+保存 `task_id`，每隔 3–5 秒[查询任务](./query)。`complete` 时从 `clips[]` 选择片段，保存 `id` 和 `audio_url`，也可用片段 ID [指定格式下载](./download)。返回 `error` 时停止轮询，查看 `error` 字段。
+
+## 常见问题
+
+若收到 `Bad history.`，检查路径中是否误用原曲的 ID 或续写任务的 `task_id`。打开续写任务结果，复制新片段的 `id` 后再提交。

@@ -1,0 +1,59 @@
+---
+title: Suno 扩写风格
+sidebarTitle: 扩写风格
+description: 将简短的风格标签扩写为更具体的编曲描述，可结合歌词语境和纯音乐设置。
+api: "POST /suno2api/v0/styles/upsample"
+---
+
+把简单的风格描述扩写为可用于歌曲生成的标签。这个操作也称为风格升采样，处理的是描述文本。
+
+<RequestExample>
+
+```bash cURL
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/styles/upsample" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "style": "轻快民谣，木吉他",
+    "guidance": "增加节奏细节，保留轻盈的听感",
+    "instrumental": true
+  }'
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField body="style" type="string" required>
+待扩写的风格短语或标签。
+</ParamField>
+
+<ParamField body="guidance" type="string">
+希望补充或强调的方向。
+</ParamField>
+
+<ParamField body="lyrics" type="string">
+可供参考的歌词，帮助匹配情绪。
+</ParamField>
+
+<ParamField body="instrumental" type="boolean">
+目标是否为纯音乐。
+</ParamField>
+
+## 使用扩写结果
+
+直接读取本次 HTTP 响应中的风格文本。以下仅展示扩写内容，省略外层结构。
+
+<ResponseExample>
+
+```text 风格文本示意
+轻快的原声民谣，指弹木吉他主奏，刷鼓轻扫，低音提琴保持稳定节拍
+```
+
+</ResponseExample>
+
+将选定的文本作为[生成歌曲](./generation)或[翻唱](./covers)的 `style`，无需轮询。
+
+## 常见问题
+
+`guidance` 只补充方向，不能替代必填的 `style`。用于歌曲生成时，不要同时提交 `description` 和 `style`。

@@ -329,6 +329,73 @@
         ]
       },
       {
+        "group": "音频系列",
+        "pages": [
+          "api-reference/audio/overview",
+          "api-reference/audio/model-matrix",
+          {
+            "group": "Suno 系列",
+            "expanded": true,
+            "pages": [
+              "api-reference/audio/suno-v0/overview",
+              "api-reference/audio/suno-v0/generation",
+              "api-reference/audio/suno-v0/query",
+              "api-reference/audio/suno-v0/download",
+              {
+                "group": "歌词、风格与声音",
+                "pages": [
+                  "api-reference/audio/suno-v0/lyrics",
+                  "api-reference/audio/suno-v0/upsample",
+                  "api-reference/audio/suno-v0/sounds",
+                  "api-reference/audio/suno-v0/speech"
+                ]
+              },
+              {
+                "group": "歌曲编辑",
+                "pages": [
+                  "api-reference/audio/suno-v0/covers",
+                  "api-reference/audio/suno-v0/extensions",
+                  "api-reference/audio/suno-v0/full-song",
+                  "api-reference/audio/suno-v0/infill",
+                  "api-reference/audio/suno-v0/mashups",
+                  "api-reference/audio/suno-v0/vocals",
+                  "api-reference/audio/suno-v0/instrumental"
+                ]
+              },
+              {
+                "group": "分轨与音频分析",
+                "pages": [
+                  "api-reference/audio/suno-v0/stems",
+                  "api-reference/audio/suno-v0/midi",
+                  "api-reference/audio/suno-v0/detail",
+                  "api-reference/audio/suno-v0/analysis",
+                  "api-reference/audio/suno-v0/lyrics-alignment",
+                  "api-reference/audio/suno-v0/waveform"
+                ]
+              },
+              {
+                "group": "文件与素材上传",
+                "pages": [
+                  "api-reference/audio/suno-v0/files",
+                  "api-reference/audio/suno-v0/file-query",
+                  "api-reference/audio/suno-v0/audio-upload",
+                  "api-reference/audio/suno-v0/midi-upload"
+                ]
+              },
+              {
+                "group": "音色管理",
+                "pages": [
+                  "api-reference/audio/suno-v0/voice-phrase",
+                  "api-reference/audio/suno-v0/voice-create",
+                  "api-reference/audio/suno-v0/voice-from-audio",
+                  "api-reference/audio/suno-v0/voice-query"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
         "group": "上传管理",
         "pages": [
           "api-reference/uploads/overview",
@@ -364,6 +431,10 @@
       {
         "label": "视频系列",
         "href": "/api-reference/videos/overview"
+      },
+      {
+        "label": "音频系列",
+        "href": "/api-reference/audio/overview"
       },
       {
         "label": "任务管理",

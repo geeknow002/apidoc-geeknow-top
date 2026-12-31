@@ -5,7 +5,9 @@ description: 汇总对象存储预签名上传接口及其与图像、视频任�
 
 # 上传管理
 
-上传管理目前主要暴露一个公开文档接口：`POST /api/upload/presign`。它为客户端返回一个可直接执行 `PUT` 上传的对象存储地址。
+`POST /api/upload/presign` 为客户端返回一个可直接执行 `PUT` 上传的对象存储地址。
+
+Suno 使用独立的[文件入库接口](../audio/suno-v0/files)。本地音频或 MIDI 文件可直接用表单上传，入库完成后把 `id` 作为 `file_id` 传给[音频上传](../audio/suno-v0/audio-upload)或 [MIDI 上传](../audio/suno-v0/midi-upload)。已有公网链接时也可直接传 `file_url`。
 
 <CardGroup cols={2}>
   <Card title="上传图片" icon="upload" href="/api-reference/uploads/image-upload">

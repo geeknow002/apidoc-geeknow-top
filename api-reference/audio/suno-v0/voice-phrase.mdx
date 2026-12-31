@@ -1,0 +1,42 @@
+---
+title: Suno 获取验证短语
+sidebarTitle: 获取验证短语
+description: 获取限时验证短语，按返回的文本录制创建音色所需的验证音频。
+api: "GET /suno2api/v0/voices/phrase"
+---
+
+先准备好自己的人声样本和录音设备，再请求短语。短语有效期约 1 分钟，请及时录音并[提交创建请求](./voice-create)。
+
+<RequestExample>
+
+```bash cURL
+curl -sS "https://td.geeknow.ai/suno2api/v0/voices/phrase?language=zh" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField query="language" type="string">
+语言短码，默认 `zh`，英文可用 `en`。放在 URL 的查询参数中。
+</ParamField>
+
+## 响应示例
+
+<ResponseExample>
+
+```json 示例短语
+{
+  "phrase_id": "phrase_demo",
+  "phrase_text": "今天的窗台上开了一朵小花。"
+}
+```
+
+</ResponseExample>
+
+以本次响应的 `phrase_text` 为准，由本人逐字朗读并录音。保存配套的 `phrase_id`，在[创建音色](./voice-create)时一并提交。示例中的短语和 ID 不能直接用于验证。
+
+## 常见问题
+
+短语已过期或录音有漏字时，请重新获取短语并录制对应内容。使用新短语时也要更换 `phrase_id`。

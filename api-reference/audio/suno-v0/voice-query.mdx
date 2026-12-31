@@ -1,0 +1,51 @@
+---
+title: Suno 查询音色
+sidebarTitle: 查询音色
+description: 通过音色 ID 查询可用状态，并将已就绪音色用于歌曲、翻唱、续写或语音合成。
+api: "GET /suno2api/v0/voices/{voice_id}"
+---
+
+[录音创建](./voice-create)或[片段创建](./voice-from-audio)的任务完成后，用结果中的 `voice.id` 查询音色。请求无需正文。
+
+<RequestExample>
+
+```bash cURL
+curl -sS "https://td.geeknow.ai/suno2api/v0/voices/voice_demo" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField path="voice_id" type="string" required>
+音色标识。替换示例 URL 中的 `voice_demo`。
+</ParamField>
+
+## 响应示例
+
+以下仅展示音色对象中的 ID 与状态。
+
+<ResponseExample>
+
+```json 音色对象节选
+{
+  "id": "voice_demo",
+  "status": "ready"
+}
+```
+
+</ResponseExample>
+
+当音色状态为 `ready` 时，将音色 ID 作为 `voice_id` 传给[生成歌曲](./generation)、[翻唱](./covers)、[续写](./extensions)或[语音生成](./speech)。
+
+```json 使用音色的语音请求体
+{
+  "script": "欢迎搭乘今天的第一班渡轮。",
+  "voice_id": "voice_demo"
+}
+```
+
+## 常见问题
+
+如果手里只有 `task_id`，请先[查询创建任务](./query)得到 `voice.id`。生成歌曲时指定音色会优先于 `vocal_gender` 和 `instrumental`，需要纯音乐时应移除 `voice_id`。

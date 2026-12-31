@@ -1,0 +1,103 @@
+---
+title: Suno v0 音乐与音频
+sidebarTitle: 快速开始
+description: 生成第一段音频，保存任务 ID，选取音频片段，并按需下载、续写或分轨。
+---
+
+用一句描述就能[生成歌曲](./generation)。有自己的录音时，可以直接[上传为音频片段](./audio-upload)，从编辑或分轨开始。
+
+## 第一次调用
+
+所有接口都使用 `https://td.geeknow.ai` 和 [Bearer 鉴权](/api-reference/account/authentication)。推荐使用 `/suno2api/v0` 前缀，兼容短路径 `/v0`。例如，`POST /suno2api/v0/audio` 与 `POST /v0/audio` 调用同一接口，任选一种即可。
+
+1. 提交生成请求，保存返回的 `task_id`。默认歌曲型号为 `v6`，其他型号见[音频模型支持矩阵](../model-matrix)。
+2. 每隔 3–5 秒[查询任务](./query)。当 `status` 为 `complete` 时选取一个 `clips[]` 元素。若为 `error`，停止查询并查看 `error`。
+3. 保存所选片段的 `id`，后续用它作为 `clip_id`。可直接打开 `audio_url`，也可以[指定格式下载](./download)。
+
+下面的 Python 示例需要 `requests`。替换 `YOUR_API_KEY` 后运行一次。示例最多查询 60 次，超时后可以用打印出的任务 ID 继续查询。下载时只向 Geeknow 接口发送密钥，文件直链不携带该请求头。
+
+```python 生成纯音乐并保存首个片段
+import time
+from urllib.parse import quote
+
+import requests
+
+base = "https://td.geeknow.ai/suno2api/v0"
+headers = {"Authorization": "Bearer YOUR_API_KEY"}
+created = requests.post(
+    f"{base}/audio",
+    headers=headers,
+    json={"model": "v6", "description": "指弹吉他与轻柔的雨声", "instrumental": True},
+    timeout=60,
+)
+created.raise_for_status()
+task_id = created.json()["task_id"]
+print("任务 ID", task_id, flush=True)
+
+for _ in range(60):
+    time.sleep(4)
+    response = requests.get(
+        f"{base}/tasks/{quote(task_id, safe='')}", headers=headers, timeout=30
+    )
+    response.raise_for_status()
+    task = response.json()
+    if task["status"] == "error":
+        raise RuntimeError(task.get("error", "生成失败"))
+    if task["status"] == "complete":
+        if not task.get("clips"):
+            raise RuntimeError("任务已结束，未返回音频片段")
+        clip = task["clips"][0]
+        print("片段 ID", clip["id"])
+        if not clip.get("audio_url"):
+            print("请用片段 ID 调用下载接口")
+            break
+        with requests.get(clip["audio_url"], stream=True, timeout=60) as audio:
+            audio.raise_for_status()
+            media_type = audio.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+            extensions = {"audio/mpeg": ".mp3", "audio/mp4": ".m4a", "audio/wav": ".wav"}
+            filename = f"suno-{time.time_ns()}" + extensions.get(media_type, ".audio")
+            with open(filename, "xb") as output:
+                for chunk in audio.iter_content(65536):
+                    output.write(chunk)
+        print("音频已保存到", filename)
+        break
+else:
+    raise TimeoutError(f"请稍后继续查询任务 {task_id}")
+```
+
+<Warning>
+`idempotency_key` 是兼容字段，无法防止重复创建。收到 `task_id` 后请继续查原任务。提交请求超时时，先确认是否已经受理，再决定是否重新提交。
+</Warning>
+
+## 选择下一步
+
+| 目标 | 调用顺序 |
+| --- | --- |
+| 从文本开始 | [生成歌词](./lyrics)或[扩写风格](./upsample) → [生成歌曲](./generation) → [查询任务](./query) → [下载](./download) |
+| 制作片头或口播 | [音效](./sounds)或[语音](./speech) → [查询任务](./query) |
+| 改编已有歌曲 | [翻唱](./covers)、[局部重绘](./infill)或[两首混音](./mashups) |
+| 延长歌曲 | [续写](./extensions) → 查询得到新片段 → 用新片段[拼接整曲](./full-song) |
+| 调整人声和伴奏 | [加人声](./vocals)、[加伴奏](./instrumental)、[分轨](./stems)或[转 MIDI](./midi) |
+| 查看已有片段 | [音频详情](./detail)、[节拍分析](./analysis)、[逐词时间轴](./lyrics-alignment)、[波形](./waveform) |
+| 使用本地文件 | [文件入库](./files) → [查询入库结果](./file-query) → [上传音频](./audio-upload)或[上传 MIDI](./midi-upload) |
+| 使用自己的音色 | [获取短语](./voice-phrase) → [用录音创建](./voice-create)，也可以[从片段创建](./voice-from-audio) → [查询音色](./voice-query) |
+
+## 各类 ID 怎么传
+
+| 来源 | 要保存的值 | 用在哪里 |
+| --- | --- | --- |
+| 异步生成、编辑、上传或建音色 | `task_id` | `GET /suno2api/v0/tasks/{task_id}` |
+| 文件入库 | `task_id` | `GET /suno2api/v0/files/{task_id}` |
+| 入库完成 | `id` | 请求体的 `file_id` 或 `verification_file_id` |
+| 音频任务完成 | `clips[].id` | 路径中的 `clip_id`。混音第二首填 `additional_audio_id`，从音频建音色填 `audio_id` |
+| MIDI 上传完成 | `midi_upload.midi_upload_id` | 生成歌曲时传 `midi_upload_id` |
+| 音色创建完成 | `voice.id` | 查询音色或用 `voice_id` 指定演唱、朗读音色 |
+
+## 请求约定
+
+- 将路径中的占位符换成实际 ID，路径参数无需再写进请求体。示例中的 `example.com`、文件名和 ID 均需替换。
+- JSON 请求使用 `Content-Type: application/json`。即使没有可选参数，也要提交 `{}`。上传本地文件时使用 `multipart/form-data`。
+- 生成类请求和语音请求不要传 `duration_guidance` 或 `duration_strict`，否则返回 `400`。可用的控制项见[生成控制参数](./generation#controls)。
+- 歌词、风格、音频详情和分析等同步接口直接读取本次 HTTP 响应。下载返回 `processing` 时，稍后再次调用下载接口。
+
+[音频系列](../overview) · [旧版 Suno 任务](../suno)

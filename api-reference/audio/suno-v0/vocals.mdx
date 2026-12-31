@@ -1,0 +1,88 @@
+---
+title: Suno 添加人声
+sidebarTitle: 添加人声
+description: 给已有伴奏添加演唱，指定歌词、人声偏好和处理区间。
+api: "POST /suno2api/v0/audio/{clip_id}/vocals"
+---
+
+准备好伴奏片段和要唱的歌词。若手里只有完整歌曲，可先[分离人声和伴奏](./stems)，再选择伴奏片段添加新的人声。
+
+<RequestExample>
+
+```bash cURL
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/audio/11111111-1111-4111-8111-111111111111/vocals" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "lyrics": "[Verse]\n窗边落下一枚叶子\n像一张迟来的明信片",
+    "style": "gentle acoustic pop",
+    "vocal_gender": "female"
+  }'
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField path="clip_id" type="string" required>
+使用已完成任务中所选片段的 `clips[].id`，替换示例 URL 里的 UUID。
+</ParamField>
+
+<ParamField body="lyrics" type="string">
+要演唱的歌词，建议填写。可使用换行分段。
+</ParamField>
+
+<ParamField body="style" type="string">
+期望的风格或乐器标签。
+</ParamField>
+
+<ParamField body="negative_style" type="string">
+希望避开的风格。
+</ParamField>
+
+<ParamField body="title" type="string">
+结果的显示标题。
+</ParamField>
+
+<ParamField body="model" type="string">
+指定[歌曲型号](../model-matrix)，如 `v6`。
+</ParamField>
+
+<ParamField body="vocal_gender" type="string">
+人声偏好，可填 `male` 或 `female`。
+</ParamField>
+
+<ParamField body="controls" type="object">
+各项可独立省略，显式传 `0` 有效。`audio_influence`、`style_influence`、`weirdness` 范围为 0–1，`variety` 为 0–4 的整数。见[控制项含义](./generation#controls)。
+</ParamField>
+
+<ParamField body="start_s" type="number">
+处理区间的开始时间，单位为秒。
+</ParamField>
+
+<ParamField body="end_s" type="number">
+处理区间的结束时间，单位为秒。
+</ParamField>
+
+<ParamField body="idempotency_key" type="string">
+兼容字段，不能防止重复创建任务。收到任务 ID 后请查询原任务。
+</ParamField>
+
+## 响应示例
+
+<ResponseExample>
+
+```json 已受理
+{
+  "task_id": "task_vocals_001",
+  "status": "submitted"
+}
+```
+
+</ResponseExample>
+
+保存 `task_id`，每隔 3–5 秒[查询任务](./query)。`complete` 时从 `clips[]` 选择片段，保存 `id` 和 `audio_url`，也可用片段 ID [指定格式下载](./download)。返回 `error` 时停止轮询，查看 `error` 字段。
+
+## 常见问题
+
+`lyrics` 为可选参数，但空歌词可能导致生成失败或没有预期的人声。指定处理区间时，检查起止时间是否落在源曲内。

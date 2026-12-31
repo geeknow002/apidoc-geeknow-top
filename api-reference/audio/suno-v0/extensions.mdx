@@ -1,0 +1,117 @@
+---
+title: Suno 续写歌曲
+sidebarTitle: 续写歌曲
+description: 从指定秒数开始续写已有片段，取得可用于整曲拼接的新片段 ID。
+api: "POST /suno2api/v0/audio/{clip_id}/extensions"
+---
+
+选择原曲的一个时间点作为续写起点。示例从第 60 秒开始，适用于长度超过一分钟的源曲。
+
+<RequestExample>
+
+```bash cURL
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/audio/11111111-1111-4111-8111-111111111111/extensions" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "v6",
+    "continue_at": 60,
+    "description": "副歌过后加入轻柔的弦乐，最后回到吉他独奏"
+  }'
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField path="clip_id" type="string" required>
+使用已完成任务中所选片段的 `clips[].id`，替换示例 URL 里的 UUID。
+</ParamField>
+
+<ParamField body="continue_at" type="number" required>
+在源曲中开始续写的时间，单位为秒，必须大于或等于 `0`。
+</ParamField>
+
+<ParamField body="description" type="string">
+后续段落的走向或编曲说明。
+</ParamField>
+
+<ParamField body="style" type="string">
+期望的风格或乐器标签。
+</ParamField>
+
+<ParamField body="negative_style" type="string">
+希望避开的风格。
+</ParamField>
+
+<ParamField body="lyrics" type="string">
+续写部分的歌词。省略时参考源曲歌词。
+</ParamField>
+
+<ParamField body="title" type="string">
+新标题，默认沿用源曲标题。
+</ParamField>
+
+<ParamField body="model" type="string">
+歌曲型号，默认 `v6`。可选值见[音频模型支持矩阵](../model-matrix)。
+</ParamField>
+
+<ParamField body="instrumental" type="boolean">
+是否生成纯音乐。省略时尽量匹配源曲的人声设置。
+</ParamField>
+
+<ParamField body="max_mode" type="boolean">
+是否开启 Max 模式。
+</ParamField>
+
+<ParamField body="duration" type="integer">
+目标时长，单位为秒。实际时长可能有差异。
+</ParamField>
+
+<ParamField body="voice_id" type="string">
+使用[已就绪的音色](./voice-query)。指定后优先于 `instrumental` 和 `vocal_gender`，结果带人声。
+</ParamField>
+
+<ParamField body="vocal_gender" type="string">
+人声偏好，可填 `male` 或 `female`。
+</ParamField>
+
+<ParamField body="controls" type="object">
+各项可独立省略，显式传 `0` 有效。`audio_influence`、`style_influence`、`weirdness` 范围为 0–1，`variety` 为 0–4 的整数。见[控制项含义](./generation#controls)。
+</ParamField>
+
+<ParamField body="idempotency_key" type="string">
+兼容字段，不能防止重复创建任务。收到任务 ID 后请查询原任务。
+</ParamField>
+
+## 响应示例
+
+<ResponseExample>
+
+```json 提交续写
+{
+  "task_id": "task_extensions_001",
+  "status": "submitted"
+}
+```
+
+```json 查询续写任务
+{
+  "task_id": "task_extensions_001",
+  "status": "complete",
+  "clips": [
+    {
+      "id": "33333333-3333-4333-8333-333333333333",
+      "audio_url": "https://example.com/audio/ending.mp3"
+    }
+  ]
+}
+```
+
+</ResponseExample>
+
+保存 `task_id`，每隔 3–5 秒[查询任务](./query)。`complete` 时从 `clips[]` 中选取想保留的续写版本。将它的 `id` 传给[拼接整曲](./full-song)，即可将原曲前段与续写部分合并。返回 `error` 时停止轮询，查看 `error` 字段。
+
+## 常见问题
+
+`continue_at` 表示在原曲中的位置，不表示要增加的时长。缺少该字段或传入负数会导致请求失败。建议分别保存原片段 ID 和续写片段 ID。

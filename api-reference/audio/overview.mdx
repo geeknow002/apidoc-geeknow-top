@@ -1,33 +1,39 @@
 ---
 title: 音频系列概览
-description: 汇总 OpenAI Audio 兼容接口与 Suno 异步音乐任务接口。
+description: 选择 Suno 歌曲生成、音频编辑、语音合成和素材上传接口，区分各个协议的查询方式。
 ---
 
-# 音频系列
-
-音频相关能力分成两部分：一部分是 `/v1/audio/*` 下的 OpenAI Audio 兼容接口，另一部分是 `/suno/*` 下的异步音乐任务接口。
+从文字创作歌曲、制作音效或编辑已有录音，可以使用 **Suno v0**。如果已有音频文件，先[上传为音频片段](./suno-v0/audio-upload)，再用返回的片段 ID（`clip_id`）翻唱、续写或分轨。
 
 <CardGroup cols={2}>
-  <Card title="OpenAI Audio 兼容" icon="mic" href="/api-reference/audio/audio">
-    转录、翻译和文字转语音，共享 `/v1/audio/*` 路由前缀。
+  <Card title="Suno 快速开始" icon="music" href="/api-reference/audio/suno-v0/overview">
+    从一段描述开始，提交任务、等待生成并保存音频。
   </Card>
-  <Card title="Suno 音乐生成" icon="music" href="/api-reference/audio/suno">
-    `/suno/submit/{action}`、`/suno/fetch`、`/suno/fetch/{id}`。
+  <Card title="音频模型支持矩阵" icon="table" href="/api-reference/audio/model-matrix">
+    对比歌曲、语音、音效和 MIDI 的输入方式、默认型号与结果字段。
   </Card>
 </CardGroup>
 
-## 路由清单
+## 按需求选择接口
 
-| Method | Path | 说明 |
+| 需求 | 从这里开始 | 下一步 |
 | --- | --- | --- |
-| `POST` | `/v1/audio/transcriptions` | 语音转文字 |
-| `POST` | `/v1/audio/translations` | 语音翻译为英文 |
-| `POST` | `/v1/audio/speech` | 文字转语音 |
-| `POST` | `/suno/submit/{action}` | Suno 提交任务 |
-| `POST` | `/suno/fetch` | Suno 批量查询 |
-| `GET` | `/suno/fetch/{id}` | Suno 单任务查询 |
+| 生成歌曲或纯音乐 | [描述或自定义歌词](./suno-v0/generation) | [查询任务](./suno-v0/query)并[下载音频](./suno-v0/download) |
+| 准备歌词和风格 | [生成歌词](./suno-v0/lyrics)、[扩写风格](./suno-v0/upsample) | 将文本填入歌曲请求 |
+| 调整现有歌曲 | [翻唱](./suno-v0/covers)、[局部重绘](./suno-v0/infill)、[续写](./suno-v0/extensions) | 续写后可[拼接整曲](./suno-v0/full-song) |
+| 处理音轨 | [分轨](./suno-v0/stems)、[转 MIDI](./suno-v0/midi) | 逐轨保存或下载 MIDI 文件 |
+| 配音和环境声 | [语音生成](./suno-v0/speech)、[音效生成](./suno-v0/sounds) | 通过任务 ID 获取音频片段 |
+| 复用音色 | [录音验证](./suno-v0/voice-phrase)或[从片段创建](./suno-v0/voice-from-audio) | [确认音色可用](./suno-v0/voice-query)后传 `voice_id` |
 
-## 推荐阅读顺序
+## 已有接入的路由
 
-1. [OpenAI 音频兼容接口](./audio)
-2. [Suno 音乐生成](./suno)
+使用[旧版 Suno 音乐生成](./suno)提交的任务继续使用原查询方式。Suno v0 的 `task_id` 仅用于 v0 对应的查询接口。
+
+| 协议 | 方法与路径 | 用途 |
+| --- | --- | --- |
+| [OpenAI 音频兼容](./audio) | `POST /v1/audio/transcriptions` | 语音转文字 |
+| OpenAI 音频兼容 | `POST /v1/audio/translations` | 语音翻译为英文 |
+| OpenAI 音频兼容 | `POST /v1/audio/speech` | 文字转语音 |
+| 旧版 Suno | `POST /suno/submit/{action}` | 提交音乐任务 |
+| 旧版 Suno | `POST /suno/fetch` | 批量查询 |
+| 旧版 Suno | `GET /suno/fetch/{id}` | 单任务查询 |

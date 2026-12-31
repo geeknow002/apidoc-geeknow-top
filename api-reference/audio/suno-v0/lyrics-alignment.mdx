@@ -1,0 +1,43 @@
+---
+title: Suno 查询逐词歌词时间轴
+sidebarTitle: 逐词歌词时间轴
+description: 获取音频片段的逐词对齐结果，用于显示与播放进度同步的歌词。
+api: "GET /suno2api/v0/audio/{clip_id}/lyrics-alignment"
+---
+
+选取带演唱的片段。接口同步返回该片段的歌词对齐结果，无需再次提交歌词。
+
+<RequestExample>
+
+```bash cURL
+curl -sS "https://td.geeknow.ai/suno2api/v0/audio/11111111-1111-4111-8111-111111111111/lyrics-alignment" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField path="clip_id" type="string" required>
+使用已完成任务中所选片段的 `clips[].id`，替换示例 URL 里的 UUID。
+</ParamField>
+
+## 响应示例
+
+逐词对齐结果位于 `words[]`。下面是没有可用词条时的处理示例。
+
+<ResponseExample>
+
+```json 空列表示意
+{
+  "words": []
+}
+```
+
+</ResponseExample>
+
+有词条时按返回顺序读取每个词及其时间信息，用于播放时逐词高亮。若没有词条，可退回到普通歌词显示。
+
+## 常见问题
+
+没有可用的时间轴时，先确认选择的片段包含演唱，尤其要检查是否选到了纯音乐或伴奏分轨。若只需要创作歌词，请使用[生成歌词](./lyrics)。

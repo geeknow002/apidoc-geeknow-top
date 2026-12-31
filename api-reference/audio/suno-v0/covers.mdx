@@ -1,0 +1,106 @@
+---
+title: Suno 翻唱歌曲
+sidebarTitle: 翻唱歌曲
+description: 以已有音频片段为基础，换用新的风格、歌词或已创建的音色。
+api: "POST /suno2api/v0/audio/{clip_id}/covers"
+---
+
+用[生成歌曲](./generation)或[上传音频](./audio-upload)所得的片段作为原曲。只想使用默认设置时仍需发送 JSON 对象 `{}`。
+
+<RequestExample>
+
+```bash 设置风格和歌词
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/audio/11111111-1111-4111-8111-111111111111/covers" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "v6",
+    "style": "acoustic folk",
+    "lyrics": "[Verse]\n风沿着长街把信送来",
+    "controls": {
+      "audio_influence": 0.6
+    }
+  }'
+```
+
+```bash 默认设置
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/audio/11111111-1111-4111-8111-111111111111/covers" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField path="clip_id" type="string" required>
+使用已完成任务中所选片段的 `clips[].id`，替换示例 URL 里的 UUID。
+</ParamField>
+
+<ParamField body="style" type="string">
+期望的风格或乐器标签。
+</ParamField>
+
+<ParamField body="negative_style" type="string">
+希望避开的风格。
+</ParamField>
+
+<ParamField body="lyrics" type="string">
+要演唱的歌词。需要保留人声时建议明确提供。
+</ParamField>
+
+<ParamField body="title" type="string">
+新标题，默认沿用源曲标题。
+</ParamField>
+
+<ParamField body="model" type="string">
+歌曲型号，默认 `v6`。可选值见[音频模型支持矩阵](../model-matrix)。
+</ParamField>
+
+<ParamField body="max_mode" type="boolean">
+是否开启 Max 模式。
+</ParamField>
+
+<ParamField body="duration" type="integer">
+目标时长约 15–360 秒，实际时长可能有差异。
+</ParamField>
+
+<ParamField body="voice_id" type="string">
+使用[已就绪的音色](./voice-query)。指定后优先于 `instrumental` 和 `vocal_gender`，结果带人声。
+</ParamField>
+
+<ParamField body="instrumental" type="boolean">
+传 `true` 生成纯音乐。
+</ParamField>
+
+<ParamField body="vocal_gender" type="string">
+人声偏好，可填 `male` 或 `female`。
+</ParamField>
+
+<ParamField body="controls" type="object">
+各项可独立省略，显式传 `0` 有效。`audio_influence`、`style_influence`、`weirdness` 范围为 0–1，`variety` 为 0–4 的整数。见[控制项含义](./generation#controls)。
+</ParamField>
+
+<ParamField body="idempotency_key" type="string">
+兼容字段，不能防止重复创建任务。收到任务 ID 后请查询原任务。
+</ParamField>
+
+## 响应示例
+
+<ResponseExample>
+
+```json 已受理
+{
+  "task_id": "task_covers_001",
+  "status": "submitted"
+}
+```
+
+</ResponseExample>
+
+保存 `task_id`，每隔 3–5 秒[查询任务](./query)。`complete` 时从 `clips[]` 选择片段，保存 `id` 和 `audio_url`，也可用片段 ID [指定格式下载](./download)。返回 `error` 时停止轮询，查看 `error` 字段。
+
+## 常见问题
+
+如果没有传 `lyrics` 和 `voice_id`，结果可能是纯音乐。希望用指定音色演唱时，请先[确认音色已就绪](./voice-query)，再传其 ID 和歌词。

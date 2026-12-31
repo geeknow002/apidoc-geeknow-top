@@ -6,6 +6,10 @@ api: "POST /suno/submit/{action}"
 
 # Suno 音乐生成
 
+<Note>
+本页适用于 `/suno/submit/{action}` 提交的任务。使用 `v6` 等型号请参阅 [Suno v0 系列](./suno-v0/overview)，用对应的[任务查询接口](./suno-v0/query)读取结果。
+</Note>
+
 Suno 路由采用独立的异步任务协议，提交与查询都不走 `/v1/audio/*`。
 
 - 一个入口覆盖自动作曲、歌词生成和自定义歌词生曲。

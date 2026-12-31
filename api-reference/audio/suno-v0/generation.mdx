@@ -1,0 +1,150 @@
+---
+title: Suno 生成歌曲
+sidebarTitle: 生成歌曲
+description: 通过描述、歌词和风格或已上传的 MIDI 生成歌曲或纯音乐，设置人声、时长和创作控制项。
+api: "POST /suno2api/v0/audio"
+---
+
+第一次调用只需提供一段 `description`。已有歌词或想指定风格时，用自定义模式。以下示例各自都会新建一个任务，选择一种提交即可。
+
+| 模式 | 需要提供 | 搭配规则 |
+| --- | --- | --- |
+| 描述生成（Simple） | `description` | 不能传 `style` 或 `negative_style`。若同时传 `lyrics`，必须设置 `instrumental: true` |
+| 自定义（Custom） | `lyrics` 或 `style`，也可同时提供 | 省略 `description`。使用 `negative_style` 时必须同时传 `style` |
+
+<RequestExample>
+
+```bash 描述生成
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/audio" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "v6",
+    "description": "雨后山路，指弹吉他和手鼓，从舒缓逐渐转为轻快",
+    "instrumental": true
+  }'
+```
+
+```bash 自定义歌词
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/audio" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "v6",
+    "title": "等风来",
+    "lyrics": "[Verse]\n风把蓝色的船票吹进了衣袋\n[Chorus]\n我们就在下一班渡口等风来",
+    "style": "acoustic folk, brushed drums",
+    "negative_style": "heavy distortion",
+    "controls": {
+      "style_influence": 0.7,
+      "weirdness": 0
+    }
+  }'
+```
+
+```bash MIDI 引导
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/audio" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "v6-wild",
+    "midi_upload_id": "midi_demo",
+    "style": "warm piano, string quartet",
+    "instrumental": true
+  }'
+```
+
+</RequestExample>
+
+## 选择输入模式
+
+<ParamField body="description" type="string">
+描述模式必填。说明题材、氛围和配器。
+</ParamField>
+
+<ParamField body="lyrics" type="string">
+自定义歌词，可用换行分段。需要按词演唱时请省略 `description`。
+</ParamField>
+
+<ParamField body="style" type="string">
+自定义模式的风格标签，例如 `acoustic folk, brushed drums`。
+</ParamField>
+
+<ParamField body="negative_style" type="string">
+希望避开的风格，只能配合 `style` 使用。
+</ParamField>
+
+<ParamField body="midi_upload_id" type="string">
+使用[上传 MIDI](./midi-upload)任务完成后的 `midi_upload.midi_upload_id`。建议明确指定 `model: "v6-wild"`。
+</ParamField>
+
+## 歌曲与人声参数
+
+<ParamField body="model" type="string">
+歌曲型号，默认 `v6`。可选值见[音频模型支持矩阵](../model-matrix)。
+</ParamField>
+
+<ParamField body="title" type="string">
+结果的显示标题。
+</ParamField>
+
+<ParamField body="instrumental" type="boolean">
+传 `true` 生成纯音乐。
+</ParamField>
+
+<ParamField body="vocal_gender" type="string">
+人声偏好为 `male` 或 `female`，兼容简写 `m`、`f`。
+</ParamField>
+
+<ParamField body="voice_id" type="string">
+使用[已就绪的音色](./voice-query)。指定后优先于 `instrumental` 和 `vocal_gender`，结果带人声。
+</ParamField>
+
+<ParamField body="max_mode" type="boolean">
+是否开启 Max 模式。
+</ParamField>
+
+<ParamField body="duration" type="integer">
+目标时长，单位为秒，建议约 15–360 秒。实际时长可能不同。
+</ParamField>
+
+<ParamField body="idempotency_key" type="string">
+兼容字段，不能防止重复创建任务。收到任务 ID 后请查询原任务。
+</ParamField>
+
+## controls
+
+<ParamField body="controls" type="object">
+可选的生成控制参数。只传需要调整的项。省略时按默认策略处理，明确传 `0` 也有效。
+</ParamField>
+
+| 字段 | 类型与范围 | 作用 |
+| --- | --- | --- |
+| `audio_influence` | number，0–1 | 对源音频的跟随程度，适用于有参考音频的操作 |
+| `style_influence` | number，0–1 | 对风格标签的跟随程度 |
+| `weirdness` | number，0–1 | 创意变化幅度 |
+| `variety` | integer，0–4 | 多个候选结果之间的差异程度 |
+
+## 响应示例
+
+<ResponseExample>
+
+```json 已受理
+{
+  "task_id": "task_song_001",
+  "status": "submitted",
+  "created_at": "2026-12-01T08:00:00Z"
+}
+```
+
+</ResponseExample>
+
+保存 `task_id`，每隔 3–5 秒[查询任务](./query)。`complete` 时从 `clips[]` 选取片段，保存 `id` 用于[续写](./extensions)或[指定格式下载](./download)。若状态为 `error`，停止查询并读取 `error`。
+
+## 常见问题
+
+- **请求返回 `400`**。检查是否混用了两种模式，移除 `duration_guidance` 和 `duration_strict`。
+- **设置了纯音乐却仍有人声**。移除 `voice_id`，保留 `instrumental: true`。
+- **提交超时**。重复发送可能创建多个任务。已获得 ID 时请继续查询原任务。
+
+[Suno 快速开始](./overview) · [生成歌词](./lyrics) · [扩写风格](./upsample)

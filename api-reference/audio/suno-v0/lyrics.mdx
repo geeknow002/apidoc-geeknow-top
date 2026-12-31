@@ -1,0 +1,68 @@
+---
+title: Suno 生成歌词
+sidebarTitle: 生成歌词
+description: 输入创作主题和风格，同步获取歌词文本，用于后续自定义歌曲生成。
+api: "POST /suno2api/v0/lyrics"
+---
+
+用 `prompt` 说明主题、叙述视角和情绪，直接从本次响应获取歌词。这个步骤只生成文本。
+
+<RequestExample>
+
+```bash cURL
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/lyrics" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "prompt": "一封从海边寄出的明信片，描写雨停后等船的心情",
+    "style": "民谣，短句",
+    "gen_type": "full"
+  }'
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField body="prompt" type="string" required>
+歌词的主题或灵感。请提供非空文本。
+</ParamField>
+
+<ParamField body="style" type="string">
+希望采用的风格标签。
+</ParamField>
+
+<ParamField body="gen_type" type="string">
+生成类型，默认 `full`。
+</ParamField>
+
+<ParamField body="instrumental" type="boolean">
+目标歌曲是否为纯音乐，默认 `false`。
+</ParamField>
+
+## 使用歌词
+
+以下仅展示返回内容中的歌词片段，省略响应的外层结构。
+
+<ResponseExample>
+
+```text 歌词节选
+[Verse]
+渡口的雨停在五点半
+我把潮声写在背面
+```
+
+</ResponseExample>
+
+选取需要的文本并保留分段，填入[生成歌曲](./generation)的 `lyrics` 字段。无需查询任务。
+
+```json 后续歌曲请求体
+{
+  "lyrics": "[Verse]\n渡口的雨停在五点半\n我把潮声写在背面",
+  "style": "acoustic folk"
+}
+```
+
+## 常见问题
+
+只有风格标签时仍要填写 `prompt`。下一步需要按歌词演唱时，请使用自定义模式，省略 `description`。

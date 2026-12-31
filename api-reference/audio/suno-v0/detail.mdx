@@ -1,0 +1,46 @@
+---
+title: Suno 查询音频详情
+sidebarTitle: 查询音频详情
+description: 通过片段 ID 获取单段音频信息，再选择分析、下载或编辑操作。
+api: "GET /suno2api/v0/audio/{clip_id}"
+---
+
+[生成任务](./query)可能返回多个候选片段。确定要使用的片段后，直接按它的 ID 查询详情，无需提交任务或附加查询参数。
+
+<RequestExample>
+
+```bash cURL
+curl -sS "https://td.geeknow.ai/suno2api/v0/audio/11111111-1111-4111-8111-111111111111" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField path="clip_id" type="string" required>
+使用已完成任务中所选片段的 `clips[].id`，替换示例 URL 里的 UUID。
+</ParamField>
+
+## 响应示例
+
+同步读取返回的片段信息。下例只展示片段标识和音频地址。
+
+<ResponseExample>
+
+```json 片段信息节选
+{
+  "id": "11111111-1111-4111-8111-111111111111",
+  "audio_url": "https://example.com/audio/take-1.mp3"
+}
+```
+
+</ResponseExample>
+
+如果已从任务结果取到所需的 `audio_url`，可直接使用该地址。需要 WAV 或 M4A 时，使用同一个片段 ID [导出音频](./download)。
+
+## 常见问题
+
+若找不到片段，请确认原任务已完成，并使用所选片段的 `id`。`task_id` 用于查生成进度，文件入库的 `id` 需要先[上传为音频片段](./audio-upload)。
+
+[分析节拍](./analysis) · [逐词时间轴](./lyrics-alignment) · [查看波形](./waveform)

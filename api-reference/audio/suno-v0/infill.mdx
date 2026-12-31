@@ -1,0 +1,126 @@
+---
+title: Suno 局部重绘
+sidebarTitle: 局部重绘
+description: 按秒指定歌曲中需要重新生成的区间，可保留歌词、替换歌词或调整上下文范围。
+api: "POST /suno2api/v0/audio/{clip_id}/infill"
+---
+
+想只改一段编曲时，指定起止时间和修改要求即可。要替换歌词，请一起提供这段的新词。
+
+<RequestExample>
+
+```bash 保留原词
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/audio/11111111-1111-4111-8111-111111111111/infill" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "start_s": 30,
+    "end_s": 45,
+    "description": "将这段换成柔和的木吉他"
+  }'
+```
+
+```bash 替换歌词
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/audio/11111111-1111-4111-8111-111111111111/infill" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "start_s": 30,
+    "end_s": 45,
+    "lyrics": "雨刚停，街角亮起一盏灯",
+    "lyrics_updated": true,
+    "context_start_s": 10,
+    "context_end_s": 60
+  }'
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField path="clip_id" type="string" required>
+使用已完成任务中所选片段的 `clips[].id`，替换示例 URL 里的 UUID。
+</ParamField>
+
+<ParamField body="start_s" type="number" required>
+重绘起点，单位为秒。必须大于或等于 `0`。
+</ParamField>
+
+<ParamField body="end_s" type="number" required>
+重绘终点，单位为秒。必须大于 `start_s`。
+</ParamField>
+
+<ParamField body="description" type="string">
+要如何改写这个区间。
+</ParamField>
+
+<ParamField body="lyrics" type="string">
+区间内的新歌词。省略时保留歌词并调整旋律。
+</ParamField>
+
+<ParamField body="full_lyrics" type="string">
+整首歌的歌词，默认使用源曲歌词。
+</ParamField>
+
+<ParamField body="lyrics_updated" type="boolean">
+是否修改了歌词。传入 `lyrics` 或 `full_lyrics` 时默认为 `true`。
+</ParamField>
+
+<ParamField body="context_start_s" type="number">
+参考上下文起点，默认约从重绘起点前 30 秒开始。
+</ParamField>
+
+<ParamField body="context_end_s" type="number">
+参考上下文终点，默认约到重绘终点后 30 秒。
+</ParamField>
+
+<ParamField body="style" type="string">
+期望的风格或乐器标签。
+</ParamField>
+
+<ParamField body="negative_style" type="string">
+希望避开的风格。
+</ParamField>
+
+<ParamField body="title" type="string">
+结果的显示标题。
+</ParamField>
+
+<ParamField body="model" type="string">
+指定[歌曲型号](../model-matrix)，如 `v6`。
+</ParamField>
+
+<ParamField body="vocal_gender" type="string">
+人声偏好，可填 `male` 或 `female`。
+</ParamField>
+
+<ParamField body="controls" type="object">
+各项可独立省略，显式传 `0` 有效。`audio_influence`、`style_influence`、`weirdness` 范围为 0–1，`variety` 为 0–4 的整数。见[控制项含义](./generation#controls)。
+</ParamField>
+
+<ParamField body="max_mode" type="boolean">
+是否开启 Max 模式。
+</ParamField>
+
+<ParamField body="idempotency_key" type="string">
+兼容字段，不能防止重复创建任务。收到任务 ID 后请查询原任务。
+</ParamField>
+
+## 响应示例
+
+<ResponseExample>
+
+```json 已受理
+{
+  "task_id": "task_infill_001",
+  "status": "submitted"
+}
+```
+
+</ResponseExample>
+
+保存 `task_id`，每隔 3–5 秒[查询任务](./query)。`complete` 时从 `clips[]` 选择片段，保存 `id` 和 `audio_url`，也可用片段 ID [指定格式下载](./download)。返回 `error` 时停止轮询，查看 `error` 字段。
+
+## 常见问题
+
+如果时间范围无效，先确认传入的是秒数，且满足 `0 ≤ start_s < end_s`。`context_start_s` 和 `context_end_s` 只控制参考范围，不能替代重绘起止时间。

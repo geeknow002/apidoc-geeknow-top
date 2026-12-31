@@ -1,6 +1,6 @@
 ---
 title: "Geeknow API 文档"
-description: "面向开发者的 Geeknow API 文档入口，覆盖文本、图像、视频、上传、任务和账户能力。"
+description: "面向开发者的 Geeknow API 文档入口，覆盖文本、图像、视频、音频、上传、任务和账户能力。"
 ---
 
 # Geeknow API 文档
@@ -22,6 +22,10 @@ description: "面向开发者的 Geeknow API 文档入口，覆盖文本、图�
     Seedance、manxue、Wan 3.0、Grok 等系列的视频生成、任务查询与下载。
   </Card>
 
+  <Card title="音频系列" icon="music" href="/api-reference/audio/overview">
+    用 Suno 生成歌曲、语音和音效，编辑音频、分轨并下载结果。
+  </Card>
+
   <Card title="上传管理" icon="upload" href="/api-reference/uploads/overview">
     图片、视频和媒体资源的预签名上传能力。
   </Card>
@@ -39,13 +43,13 @@ description: "面向开发者的 Geeknow API 文档入口，覆盖文本、图�
 
 1. 新接入先阅读账户管理，确认 API Key 获取方式、认证头和余额查询。
 2. 需要文本或多模态能力时，先阅读文本接口概览，再进入具体协议页面。
-3. 需要图像或视频生成时，先阅读对应系列概览和模型矩阵，再进入模型家族页面。
+3. 需要生成图像、视频或音频时，先阅读对应系列概览和模型矩阵，再进入具体接口页面。
 4. 使用异步生成能力时，先确认提交接口和任务查询接口的完整链路。
 
 ## 文档约定
 
 - 每个接口页都会说明请求方法、接口地址、鉴权方式、参数、响应字段和常见状态码。
-- 文本接口、图像接口、视频接口和任务接口的响应格式以对应页面展示为准。
+- 文本、图像、视频、音频和任务接口的响应格式以对应页面展示为准。
 - 异步任务提交后会返回任务标识，生成结果需要通过任务查询页面读取。
 - 页面中的模型名、字段名和状态值以具体接口页为准。
 
@@ -55,4 +59,5 @@ description: "面向开发者的 Geeknow API 文档入口，覆盖文本、图�
 2. [文本接口概览](/api-reference/texts/overview)
 3. [图像系列概览](/api-reference/images/overview)
 4. [视频系列概览](/api-reference/videos/overview)
-5. [任务管理概览](/api-reference/tasks/overview)
+5. [音频系列概览](/api-reference/audio/overview)
+6. [任务管理概览](/api-reference/tasks/overview)

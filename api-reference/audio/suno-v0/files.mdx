@@ -1,0 +1,69 @@
+---
+title: Suno 文件入库
+sidebarTitle: 文件入库
+description: 以本地文件或公网 URL 提交音频、MIDI 等素材，分别保存文件 ID 和入库任务 ID。
+api: "POST /suno2api/v0/files"
+---
+
+入库让后续操作可以通过 `file_id` 复用同一个文件。有公网链接且只用一次时，也可直接把 `file_url` 传给[音频上传](./audio-upload)或 [MIDI 上传](./midi-upload)。
+
+<RequestExample>
+
+```bash 公网 URL
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/files" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "file_url": "https://example.com/audio/recording.mp3"
+  }'
+```
+
+```bash 本地文件
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/files" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -F "file=@./recording.mp3"
+```
+
+</RequestExample>
+
+## 选择一种提交方式
+
+<ParamField body="file_url" type="string">
+使用 JSON 时必填。提供可直接获取文件的公网 HTTP(S) 地址，最长约 2048 个字符。请替换示例中的 `example.com`。
+</ParamField>
+
+### 本地上传
+
+用 `multipart/form-data` 提交时，必填表单字段为 `file`，内容是原始文件，大小上限约 80 MiB。请把示例中的文件路径换成本地文件路径。使用 cURL 的 `-F` 参数时由它生成带 boundary 的请求头，无需手动设置 `Content-Type`。
+
+后续用途可能有更小的体积限制，见 [MIDI 上传](./midi-upload)和[音色样本要求](./voice-create)。
+
+## 响应示例
+
+<ResponseExample>
+
+```json 入库中
+{
+  "id": "44444444-4444-4444-8444-444444444444",
+  "task_id": "task_file_001",
+  "status": "processing"
+}
+```
+
+```json 已就绪
+{
+  "id": "44444444-4444-4444-8444-444444444444",
+  "task_id": "task_file_001",
+  "status": "ready"
+}
+```
+
+</ResponseExample>
+
+- `status: "processing"` 时，用 `task_id` [查询入库进度](./file-query)。示例值为 `task_file_001`。
+- `status: "ready"` 时，取 `id` 作为后续的 `file_id`。验证录音对应 `verification_file_id`。
+- `status: "error"` 时停止查询，检查返回的 `error`。
+
+## 常见问题
+
+无法抓取文件时，确认 URL 可以直接访问文件，无需登录或跳转到分享页。本地上传过大时，可在符合目标接口大小限制的前提下使用公网链接。

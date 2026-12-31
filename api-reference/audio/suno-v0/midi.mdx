@@ -1,0 +1,60 @@
+---
+title: Suno 音频转 MIDI
+sidebarTitle: 音频转 MIDI
+description: 提交音频片段转换任务，在任务完成后读取 midi.url 并下载 .mid 文件。
+api: "POST /suno2api/v0/audio/{clip_id}/midi"
+---
+
+将已有音频片段转换成 MIDI 文件。只传路径中的片段 ID，请求体固定发送 `{}`。
+
+<RequestExample>
+
+```bash cURL
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/audio/11111111-1111-4111-8111-111111111111/midi" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField path="clip_id" type="string" required>
+使用已完成任务中所选片段的 `clips[].id`，替换示例 URL 里的 UUID。
+</ParamField>
+
+## 响应示例
+
+<ResponseExample>
+
+```json 已受理
+{
+  "task_id": "task_midi_001",
+  "status": "submitted"
+}
+```
+
+```json 查询成功
+{
+  "task_id": "task_midi_001",
+  "status": "complete",
+  "midi": {
+    "url": "https://example.com/audio/song.mid"
+  }
+}
+```
+
+</ResponseExample>
+
+保存 `task_id`，每隔 3–5 秒[查询任务](./query)。`complete` 时从 `midi.url` 取得文件地址。返回 `error` 时停止轮询，查看 `error` 字段。
+
+将下方示例地址换成返回的 `midi.url`。文件直链无需携带 Geeknow API Key。
+
+```bash 保存 MIDI
+curl -fL "https://example.com/audio/song.mid" -o song.mid
+```
+
+## 常见问题
+
+若返回 `400`，确认提交了空 JSON 对象及对应的请求头。需要用 MIDI 引导创作时，请改用 [MIDI 上传](./midi-upload)获取 `midi_upload_id`。

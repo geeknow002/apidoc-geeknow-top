@@ -1,0 +1,78 @@
+---
+title: Suno 上传为音频片段
+sidebarTitle: 上传为音频片段
+description: 通过文件 ID 或音频直链创建可用于翻唱、续写、分轨和建音色的片段。
+api: "POST /suno2api/v0/audio/uploads"
+---
+
+上传完成后，使用返回的片段 ID 操作音频。本地文件请先[入库](./files)并等待 `ready`。已有公网地址可直接提交，示例地址请替换为实际链接。
+
+<RequestExample>
+
+```bash 文件 ID
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/audio/uploads" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "file_id": "44444444-4444-4444-8444-444444444444",
+    "title": "雨天录音"
+  }'
+```
+
+```bash 公网音频
+curl -sS -X POST "https://td.geeknow.ai/suno2api/v0/audio/uploads" \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "file_url": "https://example.com/audio/recording.mp3",
+    "title": "雨天录音"
+  }'
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField body="file_id" type="string">
+[文件入库](./files)就绪后返回的 `id`。与 `file_url` 必须且只能填一个。
+</ParamField>
+
+<ParamField body="file_url" type="string">
+可直接读取的公网音频地址，文件不超过 80 MiB。选择此方式时省略 `file_id`。
+</ParamField>
+
+<ParamField body="title" type="string">
+片段标题。第一个英文句点及其后面的内容可能被截掉，建议去掉文件扩展名并避免在标题中使用 `.`。
+</ParamField>
+
+## 响应示例
+
+<ResponseExample>
+
+```json 受理上传
+{
+  "task_id": "task_audio_upload_001",
+  "status": "submitted"
+}
+```
+
+```json 查询上传结果
+{
+  "task_id": "task_audio_upload_001",
+  "status": "complete",
+  "clips": [
+    {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "audio_url": "https://example.com/audio/recording.mp3"
+    }
+  ]
+}
+```
+
+</ResponseExample>
+
+保存 `task_id`，每隔 3–5 秒[查询任务](./query)。`complete` 时将 `clips[].id` 用作 `clip_id`，即可[翻唱](./covers)、[分轨](./stems)、[下载](./download)或[创建音色](./voice-from-audio)。返回 `error` 时停止轮询，查看 `error` 字段。
+
+## 常见问题
+
+确认只提交了一种文件来源。这里返回的是新的上传任务 ID，不能沿用文件入库的查询路径或任务 ID。

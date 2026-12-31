@@ -1,0 +1,68 @@
+---
+title: Suno 查询文件入库进度
+sidebarTitle: 查询文件入库进度
+description: 用入库任务 ID 查询文件是否就绪，获取音频、MIDI 或音色录音所需的 file_id。
+api: "GET /suno2api/v0/files/{task_id}"
+---
+
+仅用于[文件入库](./files)。请求不需要查询参数或请求体。请使用入库时的 API Key。
+
+<RequestExample>
+
+```bash cURL
+curl -sS "https://td.geeknow.ai/suno2api/v0/files/task_file_001" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+</RequestExample>
+
+## 请求参数
+
+<ParamField path="task_id" type="string" required>
+入库响应中的 `task_id`。示例使用 `task_file_001`。`id` 是后续引用文件的标识，不能用来查询入库任务。
+</ParamField>
+
+## 响应示例
+
+<ResponseExample>
+
+```json 尚未就绪
+{
+  "id": "44444444-4444-4444-8444-444444444444",
+  "task_id": "task_file_001",
+  "status": "processing"
+}
+```
+
+```json 可以使用
+{
+  "id": "44444444-4444-4444-8444-444444444444",
+  "task_id": "task_file_001",
+  "status": "ready"
+}
+```
+
+</ResponseExample>
+
+| `status` | 下一步 |
+| --- | --- |
+| `processing` | 间隔几秒再查询同一个任务，并设置等待上限 |
+| `ready` | 停止轮询，保存 `id` 作为文件 ID |
+| `error` | 停止轮询，查看 `error` 并检查源文件或链接 |
+
+## 使用入库结果
+
+下面的请求体使用上例的文件 ID 将录音[上传为音频片段](./audio-upload)。
+
+```json 上传音频的请求体
+{
+  "file_id": "44444444-4444-4444-8444-444444444444",
+  "title": "雨天录音"
+}
+```
+
+如果入库的是 MIDI 文件，请转到 [MIDI 上传](./midi-upload)。人声样本和验证录音用于[创建音色](./voice-create)。
+
+## 常见问题
+
+文件就绪表示素材可用。要进行翻唱、分轨或下载，仍需将音频上传为片段，并通过[任务查询](./query)取得 `clips[].id`。
